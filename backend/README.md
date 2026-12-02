@@ -17,11 +17,21 @@ Contact form submissions are stored in the database. Email delivery is not confi
 
 - Python 3.11+
 - Flask REST API
-- PostgreSQL (SQLite is used by default for local development)
+- PostgreSQL with psycopg 3 (SQLite fallback for quick local experiments)
 - SQLAlchemy + Flask-Migrate
 - JWT authentication and Werkzeug password hashing
 
-## Run locally
+## Start PostgreSQL locally with Docker
+
+Install Docker Desktop, then from the repository root run:
+
+```bash
+docker compose -f backend/docker-compose.yml up -d
+```
+
+This starts a local PostgreSQL database named `sssc` on port `5432`. The local development credentials in the compose file are for development only; change them before using any shared environment. Do not expose this database publicly.
+
+## Run the Flask API locally
 
 From the repository root:
 
@@ -31,16 +41,22 @@ python -m venv .venv
 # Windows: .venv\\Scripts\\activate
 # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env
+```
+
+Copy `.env.example` to `.env` and ensure `DATABASE_URL` matches the local Docker database. Then run:
+
+```bash
 flask --app app db init
 flask --app app db migrate -m "Initial database"
 flask --app app db upgrade
 flask --app app run --debug
 ```
 
-The API health endpoint is `GET /api/health`.
+If a `migrations` folder is already present, do not run `db init` again; use `flask --app app db migrate` and `flask --app app db upgrade`.
 
-If a migrations folder is already committed, run only `flask --app app db migrate` and `flask --app app db upgrade`.
+The API health endpoints are:
+- `GET /api/health` — API process check
+- `GET /api/health/database` — verifies a real database connection
 
 ## Create the first administrator
 
@@ -74,9 +90,11 @@ This prompts for the administrator name, email and password. Public registration
 
 For protected endpoints, send `Authorization: Bearer <access_token>`.
 
-## Configuration
+## Hosted PostgreSQL configuration
 
-Copy `.env.example` to `.env`. Set unique, randomly generated `SECRET_KEY` and `JWT_SECRET_KEY` values and configure `DATABASE_URL` for PostgreSQL before deployment. Set `FRONTEND_ORIGINS` to the exact frontend origins. Never commit real credentials.
+For production, create a managed PostgreSQL database with your chosen provider. Copy its connection string into the backend hosting provider's environment variables as `DATABASE_URL`. The application normalizes standard `postgres://` and `postgresql://` URLs for psycopg 3. Keep the connection string private and enable the provider's TLS/SSL connection settings. Never commit credentials to GitHub.
+
+Also set unique randomly generated `SECRET_KEY` and `JWT_SECRET_KEY`, plus the exact allowed `FRONTEND_ORIGINS`. Run database migrations as a deployment/release step before serving traffic.
 
 ## Before production
 
