@@ -57,3 +57,21 @@ def update_me():
             setattr(user, field, value.strip() if isinstance(value, str) else value)
     db.session.commit()
     return jsonify(user=user.public_dict())
+
+
+@auth_bp.post("/change-password")
+@jwt_required()
+def change_password():
+    user = db.session.get(User, int(get_jwt_identity()))
+    if not user:
+        return jsonify(error="Account not found."), 404
+    data = request.get_json(silent=True) or {}
+    current_password = data.get("current_password") or ""
+    new_password = data.get("new_password") or ""
+    if not user.check_password(current_password):
+        return jsonify(error="Your current password is incorrect."), 400
+    if len(new_password) < 10:
+        return jsonify(error="Your new password must contain at least 10 characters."), 400
+    user.set_password(new_password)
+    db.session.commit()
+    return jsonify(message="Password updated successfully. Please sign in again.")
