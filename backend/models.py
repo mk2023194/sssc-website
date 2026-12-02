@@ -26,11 +26,17 @@ class User(db.Model):
     def check_password(self, password):
         return check_password_hash(self.password_hash, password)
 
-    def public_dict(self):
+    def profile_dict(self):
+        """Safe public profile for community posts and comments."""
         return {
-            "id": self.id, "full_name": self.full_name, "email": self.email,
-            "role": self.role, "country": self.country, "university": self.university,
-            "course": self.course, "bio": self.bio,
+            "id": self.id, "full_name": self.full_name, "country": self.country,
+            "university": self.university, "course": self.course, "bio": self.bio,
+        }
+
+    def public_dict(self):
+        """Authenticated self/admin representation; includes account email and role."""
+        return {
+            **self.profile_dict(), "email": self.email, "role": self.role,
             "created_at": self.created_at.isoformat() if self.created_at else None
         }
 
@@ -43,7 +49,7 @@ class Post(db.Model):
     comments = db.relationship("Comment", backref="post", cascade="all, delete-orphan", lazy=True)
 
     def to_dict(self):
-        return {"id": self.id, "author": self.author.public_dict(), "title": self.title,
+        return {"id": self.id, "author": self.author.profile_dict(), "title": self.title,
                 "body": self.body, "created_at": self.created_at.isoformat(),
                 "comment_count": len(self.comments)}
 
