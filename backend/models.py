@@ -61,7 +61,7 @@ class Comment(db.Model):
     created_at = db.Column(db.DateTime(timezone=True), default=utcnow, nullable=False)
 
     def to_dict(self):
-        return {"id": self.id, "post_id": self.post_id, "author": self.author.public_dict(),
+        return {"id": self.id, "post_id": self.post_id, "author": self.author.profile_dict(),
                 "body": self.body, "created_at": self.created_at.isoformat()}
 
 class Listing(db.Model):
