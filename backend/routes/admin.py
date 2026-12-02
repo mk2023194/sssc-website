@@ -3,7 +3,7 @@ from functools import wraps
 from flask import Blueprint, request, jsonify
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from extensions import db
-from models import User, Listing, Event, ContactMessage
+from models import User, Listing, Event, ContactMessage, Post
 
 admin_bp = Blueprint("admin", __name__)
 
@@ -88,3 +88,52 @@ def contact_messages():
     messages = ContactMessage.query.order_by(ContactMessage.created_at.desc()).limit(250).all()
     return jsonify(messages=[{"id":m.id,"name":m.name,"email":m.email,"subject":m.subject,
                               "message":m.message,"created_at":m.created_at.isoformat()} for m in messages])
+
+
+@admin_bp.get("/listings")
+@admin_required
+def all_listings():
+    items = Listing.query.order_by(Listing.created_at.desc()).limit(500).all()
+    return jsonify(items=[x.to_dict() for x in items])
+
+@admin_bp.delete("/listings/<int:item_id>")
+@admin_required
+def delete_listing(item_id):
+    item = db.session.get(Listing, item_id)
+    if not item:
+        return jsonify(error="Listing not found."), 404
+    db.session.delete(item)
+    db.session.commit()
+    return jsonify(message="Listing deleted.")
+
+@admin_bp.get("/events")
+@admin_required
+def all_events():
+    items = Event.query.order_by(Event.event_date.desc()).limit(500).all()
+    return jsonify(events=[x.to_dict() for x in items])
+
+@admin_bp.delete("/events/<int:event_id>")
+@admin_required
+def delete_event(event_id):
+    item = db.session.get(Event, event_id)
+    if not item:
+        return jsonify(error="Event not found."), 404
+    db.session.delete(item)
+    db.session.commit()
+    return jsonify(message="Event deleted.")
+
+@admin_bp.get("/posts")
+@admin_required
+def all_posts():
+    items = Post.query.order_by(Post.created_at.desc()).limit(300).all()
+    return jsonify(posts=[p.to_dict() for p in items])
+
+@admin_bp.delete("/posts/<int:post_id>")
+@admin_required
+def delete_post(post_id):
+    item = db.session.get(Post, post_id)
+    if not item:
+        return jsonify(error="Post not found."), 404
+    db.session.delete(item)
+    db.session.commit()
+    return jsonify(message="Post deleted.")
