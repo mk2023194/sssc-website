@@ -1,0 +1,101 @@
+from datetime import datetime, timezone
+from werkzeug.security import generate_password_hash, check_password_hash
+from extensions import db
+
+def utcnow():
+    return datetime.now(timezone.utc)
+
+class User(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    full_name = db.Column(db.String(120), nullable=False)
+    email = db.Column(db.String(255), unique=True, nullable=False, index=True)
+    password_hash = db.Column(db.String(255), nullable=False)
+    role = db.Column(db.String(20), nullable=False, default="student")
+    country = db.Column(db.String(100))
+    university = db.Column(db.String(180))
+    course = db.Column(db.String(180))
+    bio = db.Column(db.Text)
+    created_at = db.Column(db.DateTime(timezone=True), default=utcnow, nullable=False)
+
+    posts = db.relationship("Post", backref="author", lazy=True)
+    comments = db.relationship("Comment", backref="author", lazy=True)
+
+    def set_password(self, password):
+        self.password_hash = generate_password_hash(password)
+
+    def check_password(self, password):
+        return check_password_hash(self.password_hash, password)
+
+    def public_dict(self):
+        return {
+            "id": self.id, "full_name": self.full_name, "email": self.email,
+            "role": self.role, "country": self.country, "university": self.university,
+            "course": self.course, "bio": self.bio,
+            "created_at": self.created_at.isoformat() if self.created_at else None
+        }
+
+class Post(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    author_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    title = db.Column(db.String(180), nullable=False)
+    body = db.Column(db.Text, nullable=False)
+    created_at = db.Column(db.DateTime(timezone=True), default=utcnow, nullable=False)
+    comments = db.relationship("Comment", backref="post", cascade="all, delete-orphan", lazy=True)
+
+    def to_dict(self):
+        return {"id": self.id, "author": self.author.public_dict(), "title": self.title,
+                "body": self.body, "created_at": self.created_at.isoformat(),
+                "comment_count": len(self.comments)}
+
+class Comment(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    post_id = db.Column(db.Integer, db.ForeignKey("post.id"), nullable=False)
+    author_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    body = db.Column(db.Text, nullable=False)
+    created_at = db.Column(db.DateTime(timezone=True), default=utcnow, nullable=False)
+
+    def to_dict(self):
+        return {"id": self.id, "post_id": self.post_id, "author": self.author.public_dict(),
+                "body": self.body, "created_at": self.created_at.isoformat()}
+
+class Listing(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    kind = db.Column(db.String(30), nullable=False, index=True)  # scholarship or opportunity
+    title = db.Column(db.String(200), nullable=False)
+    organization = db.Column(db.String(180))
+    description = db.Column(db.Text, nullable=False)
+    country = db.Column(db.String(100))
+    application_url = db.Column(db.String(1000))
+    deadline = db.Column(db.Date)
+    status = db.Column(db.String(20), nullable=False, default="published")
+    created_at = db.Column(db.DateTime(timezone=True), default=utcnow, nullable=False)
+
+    def to_dict(self):
+        return {"id": self.id, "kind": self.kind, "title": self.title,
+                "organization": self.organization, "description": self.description,
+                "country": self.country, "application_url": self.application_url,
+                "deadline": self.deadline.isoformat() if self.deadline else None,
+                "status": self.status, "created_at": self.created_at.isoformat()}
+
+class Event(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(200), nullable=False)
+    description = db.Column(db.Text, nullable=False)
+    location = db.Column(db.String(180))
+    event_date = db.Column(db.DateTime(timezone=True), nullable=False)
+    registration_url = db.Column(db.String(1000))
+    status = db.Column(db.String(20), nullable=False, default="published")
+    created_at = db.Column(db.DateTime(timezone=True), default=utcnow, nullable=False)
+
+    def to_dict(self):
+        return {"id": self.id, "title": self.title, "description": self.description,
+                "location": self.location, "event_date": self.event_date.isoformat(),
+                "registration_url": self.registration_url, "status": self.status}
+
+class ContactMessage(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(120), nullable=False)
+    email = db.Column(db.String(255), nullable=False)
+    subject = db.Column(db.String(180))
+    message = db.Column(db.Text, nullable=False)
+    created_at = db.Column(db.DateTime(timezone=True), default=utcnow, nullable=False)
