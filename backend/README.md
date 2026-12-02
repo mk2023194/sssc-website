@@ -1,43 +1,83 @@
-# SSSC Backend
+# SSSC Backend API
 
-This folder contains the server-side application for South Sudan Students Connect (SSSC).
+Flask REST API for South Sudan Students Connect. This is an initial functional backend implementation; production deployment and frontend integration are separate steps.
 
-## Responsibilities
+## Modules implemented
 
-- Member registration and secure login
-- Student profiles
-- Community discussions and comments
-- Scholarships and opportunity listings
-- Events and announcements
-- Administrative moderation and management
-- Contact and support submissions
+1. **Registration and login** — student registration, password hashing, JWT login, current-user profile read/update.
+2. **Student profiles** — profile fields for country, university, course and bio.
+3. **Community discussions** — authenticated post creation, public post listing, comments.
+4. **Scholarships and opportunities** — public published listings; admin-managed creation and editing.
+5. **Events and announcements** — public event listing; admin event creation.
+6. **Administration** — admin dashboard counts, user listing and role management, listing/event management, contact inbox.
 
-## Planned API areas
+Contact form submissions are stored in the database. Email delivery is not configured.
 
-- `/api/auth` — registration, login, logout and password reset
-- `/api/students` — student profiles
-- `/api/community` — discussions, posts and comments
-- `/api/scholarships` — scholarship listings
-- `/api/opportunities` — opportunities
-- `/api/events` — events
-- `/api/admin` — protected administration functions
+## Technology
 
-## Development status
+- Python 3.11+
+- Flask REST API
+- PostgreSQL (SQLite is used by default for local development)
+- SQLAlchemy + Flask-Migrate
+- JWT authentication and Werkzeug password hashing
 
-Backend scaffolding only. No API server, database connection, authentication, or production secrets have been added yet. These will be implemented and tested in separate steps before connecting the frontend.
+## Run locally
 
-## Security requirements
+From the repository root:
 
-- Store credentials as environment variables; never commit secrets.
-- Hash passwords using a modern password-hashing algorithm.
-- Validate and sanitize incoming data.
-- Protect private routes with authentication and role-based authorization.
-- Use HTTPS and secure session/token handling in production.
+```bash
+cd backend
+python -m venv .venv
+# Windows: .venv\\Scripts\\activate
+# macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+flask --app app db init
+flask --app app db migrate -m "Initial database"
+flask --app app db upgrade
+flask --app app run --debug
+```
 
-## Next implementation steps
+The API health endpoint is `GET /api/health`.
 
-1. Select the backend framework and hosting environment.
-2. Add the application entry point and dependency manifest.
-3. Configure the database using environment variables.
-4. Implement authentication and student accounts.
-5. Add the remaining API modules and connect the website forms.
+If a migrations folder is already committed, run only `flask --app app db migrate` and `flask --app app db upgrade`.
+
+## Create the first administrator
+
+After the database is initialized:
+
+```bash
+flask --app app create-admin
+```
+
+This prompts for the administrator name, email and password. Public registration always creates a student account; it cannot assign administrator privileges.
+
+## Main endpoints
+
+| Method | Endpoint | Access |
+|---|---|---|
+| POST | `/api/auth/register` | Public |
+| POST | `/api/auth/login` | Public |
+| GET/PATCH | `/api/auth/me` | Signed-in user |
+| GET/POST | `/api/community/posts` | Read public / create signed-in |
+| GET/POST | `/api/community/posts/{id}/comments` | Read public / create signed-in |
+| GET | `/api/scholarships` | Public |
+| GET | `/api/opportunities` | Public |
+| GET | `/api/events` | Public |
+| POST | `/api/contact` | Public |
+| GET | `/api/admin/dashboard` | Admin |
+| GET | `/api/admin/users` | Admin |
+| PATCH | `/api/admin/users/{id}/role` | Admin |
+| POST/PATCH | `/api/admin/listings[/{id}]` | Admin |
+| POST | `/api/admin/events` | Admin |
+| GET | `/api/admin/contact-messages` | Admin |
+
+For protected endpoints, send `Authorization: Bearer <access_token>`.
+
+## Configuration
+
+Copy `.env.example` to `.env`. Set unique, randomly generated `SECRET_KEY` and `JWT_SECRET_KEY` values and configure `DATABASE_URL` for PostgreSQL before deployment. Set `FRONTEND_ORIGINS` to the exact frontend origins. Never commit real credentials.
+
+## Before production
+
+Configure HTTPS, managed PostgreSQL backups, rate limiting, email verification and password reset, abuse reporting/moderation, audit logs, pagination, monitoring and a tested deployment environment. The current implementation is a foundation and has not yet been security-audited or connected to the public frontend.
