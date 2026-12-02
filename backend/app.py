@@ -30,6 +30,17 @@ def create_app(config_class=Config):
     def health():
         return jsonify(status="ok", service="SSSC API")
 
+    @app.get("/api/health/database")
+    def database_health():
+        from sqlalchemy import text
+        try:
+            db.session.execute(text("SELECT 1"))
+            return jsonify(status="ok", database="connected"), 200
+        except Exception:
+            db.session.rollback()
+            app.logger.exception("Database health check failed")
+            return jsonify(status="error", database="unavailable"), 503
+
     @app.cli.command("create-admin")
     @click.option("--name", prompt=True)
     @click.option("--email", prompt=True)
