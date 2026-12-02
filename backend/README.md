@@ -99,3 +99,38 @@ Also set `APP_ENV=production`, unique randomly generated `SECRET_KEY` and `JWT_S
 ## Before production
 
 Configure HTTPS, managed PostgreSQL backups, rate limiting, email verification and password reset, abuse reporting/moderation, audit logs, pagination, monitoring and a tested deployment environment. The current implementation is a foundation and has not yet been security-audited, deployed to a backend host, or connected to the public frontend. Configure rate limiting, email verification and password reset, abuse reporting/moderation, audit logs, pagination, monitoring and a tested deployment environment before a public launch.
+
+
+## SSSC administrator dashboard
+
+The public dashboard is hosted with the GitHub Pages frontend at:
+
+`https://mk2023194.github.io/sssc-website/admin.html`
+
+The dashboard uses the Flask API and requires a user whose database role is `admin`. New public registrations are always assigned the `student` role. Do not promote an account by editing a public registration request.
+
+Create the first administrator from a trusted local environment after the database is connected and migrations have been applied:
+
+```bash
+cd backend
+flask --app app db upgrade
+flask --app app create-admin
+```
+
+The command prompts for the administrator's name, email, and password. Keep the password private. Do not add administrator credentials to GitHub or frontend source files.
+
+The dashboard provides protected access to:
+- Overview counts
+- Student account list and role changes
+- Scholarship and opportunity publishing and deletion
+- Event publishing and deletion
+- Community post moderation
+- Contact message inbox
+
+## Frontend/API integration
+
+The static website's `script.js` calls the API at `https://sssc-api-0nwo.onrender.com/api`. If the Render service URL changes, update `API_BASE_URL` in `script.js` and `API_BASE` in `admin.js`.
+
+The browser uses a short-lived tab session token for member sign-in. Admin endpoints require a valid JWT for a user with the `admin` role. The frontend origin must be included in Render's `FRONTEND_ORIGINS` variable.
+
+The frontend integration is committed, but live database-backed features remain unavailable until Render has a valid private `DATABASE_URL` and the API deployment is healthy. Once the Neon connection is configured, run database migrations before creating the first admin account.
