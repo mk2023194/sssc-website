@@ -48,7 +48,7 @@ form.addEventListener("submit", async event => {
     submitButton.textContent = "Account created ✓";
     submitButton.disabled = true;
     const prompt = document.querySelector(".signin-prompt");
-    prompt.innerHTML = 'Your account is ready. <a href="student.html">Log in to your dashboard →</a>';
+    prompt.innerHTML = 'Your account is ready. <a href="login.html">Log in →</a>';
   } catch (error) {
     feedback.textContent = error.message;
     submitButton.disabled = false;
