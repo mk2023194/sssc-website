@@ -1,8 +1,13 @@
 import os
 import click
+from dotenv import load_dotenv
+
+# Load local environment variables before importing Config, whose settings
+# are read when the class is defined.
+load_dotenv()
+
 from flask import Flask, jsonify
 from flask_cors import CORS
-from dotenv import load_dotenv
 from config import Config
 from extensions import db, migrate, jwt
 from models import User
@@ -10,8 +15,6 @@ from routes.auth import auth_bp
 from routes.community import community_bp
 from routes.catalog import catalog_bp
 from routes.admin import admin_bp
-
-load_dotenv()
 
 
 def create_app(config_class=Config):
