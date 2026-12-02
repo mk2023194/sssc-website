@@ -15,6 +15,7 @@ from routes.auth import auth_bp
 from routes.community import community_bp
 from routes.catalog import catalog_bp
 from routes.admin import admin_bp
+from routes.student import student_bp
 
 
 def create_app(config_class=Config):
@@ -45,6 +46,7 @@ def create_app(config_class=Config):
     app.register_blueprint(community_bp, url_prefix="/api/community")
     app.register_blueprint(catalog_bp, url_prefix="/api")
     app.register_blueprint(admin_bp, url_prefix="/api/admin")
+    app.register_blueprint(student_bp, url_prefix="/api/student")
 
     @app.get("/api/health")
     def health():
