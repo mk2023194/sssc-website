@@ -36,6 +36,13 @@ def set_role(user_id):
     role = (request.get_json(silent=True) or {}).get("role")
     if not user or role not in ("student", "admin", "moderator"):
         return jsonify(error="User not found or role is invalid."), 400
+    acting_admin_id = int(get_jwt_identity())
+    if user.id == acting_admin_id and role != "admin":
+        return jsonify(error="You cannot remove your own administrator access."), 400
+    if user.role == "admin" and role != "admin":
+        remaining_admins = User.query.filter_by(role="admin").count()
+        if remaining_admins <= 1:
+            return jsonify(error="The last administrator cannot be demoted. Promote another administrator first."), 409
     user.role = role
     db.session.commit()
     return jsonify(user=user.public_dict())
