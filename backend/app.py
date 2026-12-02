@@ -1,3 +1,4 @@
+import os
 import click
 from flask import Flask, jsonify
 from flask_cors import CORS
@@ -12,13 +13,29 @@ from routes.admin import admin_bp
 
 load_dotenv()
 
+
 def create_app(config_class=Config):
     app = Flask(__name__)
     app.config.from_object(config_class)
+
+    production = os.getenv("APP_ENV", "development").lower() == "production"
+    if production:
+        required = ("SECRET_KEY", "JWT_SECRET_KEY", "DATABASE_URL", "FRONTEND_ORIGINS")
+        missing = [key for key in required if not os.getenv(key)]
+        if missing:
+            raise RuntimeError("Missing required production environment variables: " + ", ".join(missing))
+        if app.config["SECRET_KEY"].startswith("dev-only") or app.config["JWT_SECRET_KEY"].startswith("dev-only"):
+            raise RuntimeError("Production SECRET_KEY and JWT_SECRET_KEY must be replaced.")
+        if not os.getenv("DATABASE_URL", "").startswith(("postgres://", "postgresql://", "postgresql+psycopg://")):
+            raise RuntimeError("Production DATABASE_URL must use PostgreSQL.")
+
     db.init_app(app)
     migrate.init_app(app, db)
     jwt.init_app(app)
-    origins = [x.strip() for x in __import__("os").getenv("FRONTEND_ORIGINS", "").split(",") if x.strip()]
+
+    origins = [x.strip() for x in os.getenv("FRONTEND_ORIGINS", "").split(",") if x.strip()]
+    if production and (not origins or "*" in origins):
+        raise RuntimeError("Set FRONTEND_ORIGINS to the exact HTTPS frontend origin(s).")
     CORS(app, resources={r"/api/*": {"origins": origins or "*"}})
 
     app.register_blueprint(auth_bp, url_prefix="/api/auth")
@@ -57,5 +74,6 @@ def create_app(config_class=Config):
         click.echo(f"Administrator account created for {email}")
 
     return app
+
 
 app = create_app()
