@@ -134,3 +134,29 @@ The static website's `script.js` calls the API at `https://sssc-api-0nwo.onrende
 The browser uses a short-lived tab session token for member sign-in. Admin endpoints require a valid JWT for a user with the `admin` role. The frontend origin must be included in Render's `FRONTEND_ORIGINS` variable.
 
 The frontend integration is committed, but live database-backed features remain unavailable until Render has a valid private `DATABASE_URL` and the API deployment is healthy. Once the Neon connection is configured, run database migrations before creating the first admin account.
+
+
+## Student member dashboard
+
+The student dashboard is available at `https://mk2023194.github.io/sssc-website/student.html` and is linked from the public website. Members sign in using the same account created through `/api/auth/register` or `/api/auth/login`.
+
+Features include:
+- View and update full name, country, university, programme and biography through `PATCH /api/auth/me`.
+- Change password through authenticated `POST /api/auth/change-password` (minimum 10 characters; current password required).
+- View community discussions, create posts and comment on posts.
+- Browse published scholarships and opportunities, save them, and remove saved items.
+- Browse published events, register, view registrations and cancel registrations.
+- Review account role, email and membership date.
+
+New database models add `saved_listing` and `event_registration`, each with a unique constraint preventing duplicate saves or event registrations for the same member.
+
+### Required database migration before enabling the new features
+
+The Neon database must be reachable from a trusted deployment environment before running migrations. After restoring Render's private `DATABASE_URL`, run these commands from the `backend` directory in a trusted local environment configured with the same database URL:
+
+```bash
+flask --app app db migrate -m "Add student saved listings and event registrations"
+flask --app app db upgrade
+```
+
+Review the generated migration before applying it to production. Do not commit database passwords or connection strings. The new dashboard pages can be deployed as static frontend assets, but saved opportunities, event registrations, profile updates, and other database operations require the migration and a healthy API/database connection.
