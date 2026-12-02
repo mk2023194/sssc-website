@@ -1,0 +1,90 @@
+from datetime import date, datetime
+from functools import wraps
+from flask import Blueprint, request, jsonify
+from flask_jwt_extended import jwt_required, get_jwt_identity
+from extensions import db
+from models import User, Listing, Event, ContactMessage
+
+admin_bp = Blueprint("admin", __name__)
+
+def admin_required(fn):
+    @wraps(fn)
+    @jwt_required()
+    def wrapper(*args, **kwargs):
+        user = db.session.get(User, int(get_jwt_identity()))
+        if not user or user.role != "admin":
+            return jsonify(error="Administrator access required."), 403
+        return fn(*args, **kwargs)
+    return wrapper
+
+@admin_bp.get("/dashboard")
+@admin_required
+def dashboard():
+    return jsonify(users=User.query.count(), scholarships=Listing.query.filter_by(kind="scholarship").count(),
+                   opportunities=Listing.query.filter_by(kind="opportunity").count(),
+                   events=Event.query.count(), contact_messages=ContactMessage.query.count())
+
+@admin_bp.get("/users")
+@admin_required
+def users():
+    return jsonify(users=[u.public_dict() for u in User.query.order_by(User.created_at.desc()).limit(250).all()])
+
+@admin_bp.patch("/users/<int:user_id>/role")
+@admin_required
+def set_role(user_id):
+    user = db.session.get(User, user_id)
+    role = (request.get_json(silent=True) or {}).get("role")
+    if not user or role not in ("student", "admin", "moderator"):
+        return jsonify(error="User not found or role is invalid."), 400
+    user.role = role
+    db.session.commit()
+    return jsonify(user=user.public_dict())
+
+@admin_bp.post("/listings")
+@admin_required
+def create_listing():
+    data = request.get_json(silent=True) or {}
+    kind = data.get("kind")
+    title, description = (data.get("title") or "").strip(), (data.get("description") or "").strip()
+    if kind not in ("scholarship", "opportunity") or not title or not description:
+        return jsonify(error="Kind, title and description are required."), 400
+    deadline = None
+    if data.get("deadline"):
+        try: deadline = date.fromisoformat(data["deadline"])
+        except ValueError: return jsonify(error="Deadline must use YYYY-MM-DD."), 400
+    item = Listing(kind=kind, title=title, description=description,
+                   organization=data.get("organization"), country=data.get("country"),
+                   application_url=data.get("application_url"), deadline=deadline)
+    db.session.add(item); db.session.commit()
+    return jsonify(item=item.to_dict()), 201
+
+@admin_bp.patch("/listings/<int:item_id>")
+@admin_required
+def update_listing(item_id):
+    item = db.session.get(Listing, item_id)
+    if not item: return jsonify(error="Listing not found."), 404
+    data = request.get_json(silent=True) or {}
+    for field in ("title", "organization", "description", "country", "application_url", "status"):
+        if field in data: setattr(item, field, data[field])
+    db.session.commit()
+    return jsonify(item=item.to_dict())
+
+@admin_bp.post("/events")
+@admin_required
+def create_event():
+    data = request.get_json(silent=True) or {}
+    try: event_date = datetime.fromisoformat(data.get("event_date", "").replace("Z", "+00:00"))
+    except ValueError: return jsonify(error="event_date must be an ISO 8601 date-time."), 400
+    title, description = (data.get("title") or "").strip(), (data.get("description") or "").strip()
+    if not title or not description: return jsonify(error="Title and description are required."), 400
+    item = Event(title=title, description=description, event_date=event_date,
+                 location=data.get("location"), registration_url=data.get("registration_url"))
+    db.session.add(item); db.session.commit()
+    return jsonify(event=item.to_dict()), 201
+
+@admin_bp.get("/contact-messages")
+@admin_required
+def contact_messages():
+    messages = ContactMessage.query.order_by(ContactMessage.created_at.desc()).limit(250).all()
+    return jsonify(messages=[{"id":m.id,"name":m.name,"email":m.email,"subject":m.subject,
+                              "message":m.message,"created_at":m.created_at.isoformat()} for m in messages])
