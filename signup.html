@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Create your South Sudan Students Connect student account.">
+  <title>Join SSSC | Student Registration</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="signup.css">
+</head>
+<body>
+  <header class="signup-header">
+    <a class="brand" href="index.html"><span class="brand-mark">🎓</span><span><strong>SSSC</strong><small>South Sudan Students Connect</small></span></a>
+    <a class="back-link" href="index.html">← Back to homepage</a>
+  </header>
+  <main class="signup-layout">
+    <section class="welcome-panel">
+      <span class="eyebrow">ONE COMMUNITY · MANY POSSIBILITIES</span>
+      <h1>Your journey<br><em>starts here.</em></h1>
+      <p>Create your free student account to connect with South Sudanese students, discover opportunities and participate in the SSSC community.</p>
+      <ul><li>Build your student profile</li><li>Connect and share with the community</li><li>Discover scholarships and opportunities</li><li>Save opportunities and register for events</li></ul>
+      <div class="welcome-foot">Connecting Students. <strong>Empowering Futures.</strong></div>
+    </section>
+    <section class="form-panel">
+      <div class="form-heading"><span class="eyebrow">BECOME A MEMBER</span><h2>Create your account</h2><p>Fill in your details to join the SSSC network.</p></div>
+      <form id="signupForm" novalidate>
+        <label>Full name<input name="full_name" type="text" autocomplete="name" placeholder="Enter your full name" minlength="2" maxlength="120" required></label>
+        <label>Email address<input name="email" type="email" autocomplete="email" placeholder="you@example.com" required></label>
+        <label>Country / location<select name="country" required><option value="">Select where you are based</option><option>South Sudan</option><option>Uganda</option><option>Kenya</option><option>India</option><option>China</option><option>Other / Worldwide</option></select></label>
+        <label>Create password<input name="password" type="password" autocomplete="new-password" minlength="10" placeholder="At least 10 characters" required><small class="field-hint">Use at least 10 characters.</small></label>
+        <label>Confirm password<input name="confirm_password" type="password" autocomplete="new-password" minlength="10" placeholder="Enter your password again" required></label>
+        <button class="submit-button" type="submit">Create my SSSC account <span>→</span></button>
+        <p id="signupFeedback" class="feedback" role="status" aria-live="polite"></p>
+      </form>
+      <p class="signin-prompt">Already have an account? <a href="student.html">Log in</a></p>
+      <p class="terms-note">By creating an account, you agree to use the SSSC community respectfully and responsibly.</p>
+    </section>
+  </main>
+  <script src="signup.js"></script>
+</body>
+</html>
