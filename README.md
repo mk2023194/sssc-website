@@ -4,9 +4,8 @@ Responsive frontend website for South Sudan Students Connect.
 
 ## Files
 - `index.html` — website structure and content
-- `styles.css` — responsive styling
+- `styles.css` — responsive styling and CSS-generated hero artwork
 - `script.js` — navigation, modal forms, active navigation and copy-email interaction
-- `assets/` — website image assets (add the supplied students-hero.webp here)
 
 ## Run locally
 Open `index.html` in a modern browser, or use the VS Code Live Server extension.
