@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Connect with South Sudanese students worldwide through the SSSC community.">
+<title>SSSC | Student Community</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+.community-hero{background:linear-gradient(120deg,#061a32,#12365b);color:#fff;padding:70px 7%;text-align:center}.community-hero h1{font-size:clamp(32px,5vw,54px);margin:12px auto;max-width:800px}.community-hero p{color:#d0dbea;line-height:1.8;max-width:720px;margin:0 auto 25px}.community-wrap{max-width:1050px;margin:auto;padding:55px 6%}.community-toolbar{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}.community-toolbar h2{margin:0;font-size:28px}.community-feed{display:grid;gap:16px;margin-top:25px}.community-post{background:#fff;border:1px solid #e2e8ef;border-radius:14px;padding:24px;box-shadow:0 8px 25px #0b203b08}.post-byline{font-size:12px;color:#77869a;margin-bottom:12px}.community-post h3{margin:0 0 10px;font-size:20px}.community-post p{color:#596a7e;line-height:1.75;white-space:pre-wrap;margin:0}.empty-community{background:#fff;border:1px dashed #cbd5e1;border-radius:14px;padding:35px;text-align:center;color:#667488}.community-note{color:#667488;font-size:13px;margin-top:15px}.community-status{color:#26764b;font-size:13px;min-height:18px}.community-join{background:#edf2f7;border-radius:14px;padding:24px;margin-top:28px;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}.community-join h3{margin:0 0 6px}.community-join p{margin:0;color:#667488;font-size:13px;line-height:1.6}.community-form{display:grid;gap:12px;margin-top:20px;background:#fff;border:1px solid #e2e8ef;border-radius:14px;padding:22px}.community-form label{display:grid;gap:7px;font-size:13px;font-weight:700}.community-form input,.community-form textarea{width:100%;padding:13px;border:1px solid #dce3eb;border-radius:8px;font:inherit}.community-form[hidden],.community-join[hidden]{display:none}
+</style>
+</head>
+<body>
+<header class="site-header"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">🎓</span><span class="brand-copy"><strong>SSSC</strong><small>South Sudan Students Connect</small></span></a>
+<button class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-expanded="false">☰</button>
+<nav class="main-nav" id="mainNav"><a class="nav-link" href="index.html">Home</a><a class="nav-link active" href="community.html">Community</a><a class="nav-link" href="index.html#events">Events &amp; Networking</a></nav>
+<div class="header-actions"><a class="btn btn-outline btn-small" href="login.html">Log In</a><a class="btn btn-gold btn-small" href="signup.html">Sign Up</a></div></header>
+<main>
+<section class="community-hero"><div class="section-kicker">EVENTS &amp; NETWORKING</div><h1>Your people. Your network. Your community.</h1><p>Meet fellow South Sudanese students, exchange experiences, ask questions and support one another wherever you study.</p><a class="btn btn-gold" href="#communityPeople">Explore the Community ↓</a></section>
+<section class="community-wrap" id="communityPeople"><div class="community-toolbar"><div><div class="section-kicker">STUDENT CONNECTIONS</div><h2>Community conversations</h2></div><span id="memberCount" class="community-note">Live discussions from SSSC members</span></div>
+<div id="communityFeed" class="community-feed" aria-live="polite"><div class="empty-community">Loading community discussions…</div></div>
+<div id="guestJoin" class="community-join"><div><h3>Become part of the conversation</h3><p>Create your free SSSC student account to publish discussions and connect with members.</p></div><a class="btn btn-gold" href="signup.html">Join the Community</a></div>
+<form id="communityForm" class="community-form" hidden><h3>Start a discussion</h3><label>Discussion title<input name="title" maxlength="180" required placeholder="What would you like to discuss?"></label><label>Your message<textarea name="body" rows="4" required placeholder="Share a question, experience or helpful idea"></textarea></label><button class="btn btn-gold" type="submit">Publish discussion</button><p id="communityFeedback" class="community-status" aria-live="polite"></p></form>
+<p class="community-note">Please keep conversations respectful, helpful and welcoming to all students.</p>
+</section></main>
+<footer class="site-footer"><strong>SSSC</strong><p>Connecting Students. <em>Empowering Futures.</em></p><div class="footer-bottom"><span>© <span id="year"></span> South Sudan Students Connect.</span><span>Unity • Opportunity • Community</span><a href="index.html">Back to home ↑</a></div></footer>
+<script src="community.js"></script>
+</body></html>
