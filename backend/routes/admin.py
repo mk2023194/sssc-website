@@ -22,7 +22,7 @@ def admin_required(fn):
 def dashboard():
     return jsonify(users=User.query.count(), scholarships=Listing.query.filter_by(kind="scholarship").count(),
                    opportunities=Listing.query.filter_by(kind="opportunity").count(),
-                   events=Event.query.count(), contact_messages=ContactMessage.query.count())
+                   events=Event.query.count(), contact_messages=ContactMessage.query.count(), posts=Post.query.count())
 
 @admin_bp.get("/users")
 @admin_required
