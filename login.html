@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Log in to your South Sudan Students Connect account.">
+  <title>Log In | SSSC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="login.css">
+</head>
+<body>
+  <header class="login-header">
+    <a class="brand" href="index.html"><span class="brand-mark">🎓</span><span><strong>SSSC</strong><small>South Sudan Students Connect</small></span></a>
+    <a class="back-link" href="index.html">← Back to homepage</a>
+  </header>
+  <main class="login-layout">
+    <section class="welcome-panel">
+      <span class="eyebrow">WELCOME BACK</span>
+      <h1>Your community.<br><em>Your future.</em></h1>
+      <p>Sign in to reconnect with fellow students, manage your profile and access opportunities shared through the SSSC network.</p>
+      <div class="welcome-foot">Connecting Students. <strong>Empowering Futures.</strong></div>
+    </section>
+    <section class="form-panel">
+      <div class="form-heading"><span class="eyebrow">MEMBER SIGN IN</span><h2>Log in to SSSC</h2><p>Enter the email address and password linked to your account.</p></div>
+      <form id="loginForm">
+        <label>Email address<input name="email" type="email" autocomplete="username" placeholder="you@example.com" required></label>
+        <label>Password<input name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required></label>
+        <button class="submit-button" type="submit">Log in to your account <span>→</span></button>
+        <p id="loginFeedback" class="feedback" role="status" aria-live="polite"></p>
+      </form>
+      <p class="signup-prompt">New to SSSC? <a href="signup.html">Create your student account</a></p>
+    </section>
+  </main>
+  <script src="login.js"></script>
+</body>
+</html>
