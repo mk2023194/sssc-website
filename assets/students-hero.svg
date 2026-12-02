@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 520">
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#244d70"/><stop offset="1" stop-color="#071d39"/></linearGradient><linearGradient id="gold" x2="1" y2="1"><stop stop-color="#f5ce53"/><stop offset="1" stop-color="#c99512"/></linearGradient></defs>
+<rect width="900" height="520" fill="url(#bg)"/>
+<g fill="none" stroke="#ffffff" stroke-opacity=".28"><circle cx="670" cy="120" r="190"/><ellipse cx="670" cy="120" rx="85" ry="190"/><path d="M480 120h380M500 50q170 120 340 0M500 190q170-120 340 0"/></g>
+<g opacity=".3" fill="#fff"><circle cx="580" cy="90" r="5"/><circle cx="750" cy="30" r="5"/><circle cx="810" cy="160" r="5"/><circle cx="630" cy="220" r="5"/></g>
+<!-- left student -->
+<circle cx="210" cy="180" r="58" fill="#8a5138"/><path d="M153 178q4-75 72-68 48 5 54 61-39-25-76-18-27 6-50 25" fill="#171b23"/><path d="M110 480q0-190 100-190 113 0 145 190" fill="#e1ad20"/><path d="M160 305q52 40 100 0" fill="none" stroke="#f4c9a7" stroke-width="8"/>
+<!-- middle student -->
+<circle cx="445" cy="150" r="57" fill="#a96c4e"/><path d="M390 145q8-78 75-70 47 6 45 72-28-35-67-26-27 6-53 24" fill="#171b23"/><path d="M350 480q3-180 96-180 100 0 119 180" fill="#8e2943"/><path d="M408 310q40 28 78 0" fill="none" stroke="#f0c3a0" stroke-width="7"/>
+<!-- right student -->
+<circle cx="680" cy="205" r="56" fill="#75432f"/><path d="M626 202q2-77 66-70 48 4 52 67-28-27-66-21-28 4-52 24" fill="#15191f"/><path d="M590 480q0-160 90-160 99 0 122 160" fill="#1d3858"/>
+<!-- laptop and desk -->
+<path d="M290 365h330l45 105H250Z" fill="#c5d4df"/><path d="M315 375h278l29 76H286Z" fill="#102b49"/><path d="M245 470h430l-35 18H278Z" fill="url(#gold)"/><path d="M355 480h205" stroke="#f6d36a" stroke-width="4"/>
+<g fill="#fff" opacity=".8"><circle cx="456" cy="411" r="4"/><path d="M440 425h35" stroke="#fff" stroke-width="3"/></g>
+<path d="M45 492h810" stroke="url(#gold)" stroke-width="5" stroke-linecap="round"/>
+</svg>
