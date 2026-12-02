@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="SSSC administrator dashboard">
+<title>SSSC | Admin Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<div class="admin-shell">
+<aside class="sidebar">
+<a class="brand" href="index.html"><span>🎓</span><b>SSSC <small>ADMINISTRATION</small></b></a>
+<nav id="adminNav">
+<button class="nav-item active" data-view="overview">▦ Overview</button>
+<button class="nav-item" data-view="users">♙ Students</button>
+<button class="nav-item" data-view="listings">◇ Scholarships &amp; Opportunities</button>
+<button class="nav-item" data-view="events">▣ Events</button>
+<button class="nav-item" data-view="posts">☷ Community Posts</button>
+<button class="nav-item" data-view="messages">✉ Contact Messages</button>
+</nav>
+<div class="sidebar-bottom"><a href="index.html">← View public website</a><button id="logoutButton" class="logout">Log out</button></div>
+</aside>
+<main class="main-panel">
+<header class="topbar"><div><small>SSSC MANAGEMENT</small><h1 id="pageTitle">Dashboard overview</h1></div><span id="adminIdentity">Administrator</span></header>
+<section id="loginPanel" class="login-panel">
+<div class="login-card"><div class="eyebrow">SECURE ADMINISTRATION</div><h2>Administrator sign in</h2><p>Sign in using an account that has the administrator role.</p>
+<form id="adminLoginForm"><label>Email address<input name="email" type="email" required autocomplete="username"></label><label>Password<input name="password" type="password" required autocomplete="current-password"></label><button class="primary" type="submit">Sign in to dashboard</button><p id="loginError" class="feedback" role="status"></p></form></div>
+</section>
+<section id="dashboardContent" hidden>
+<div id="notice" class="notice" role="status"></div>
+<div id="overviewView" class="view">
+<div class="stats-grid" id="statsGrid"></div>
+<div class="panel"><div class="panel-heading"><div><div class="eyebrow">QUICK ACCESS</div><h2>Manage your student network</h2></div></div><div class="quick-grid">
+<button data-go="users">Manage student accounts</button><button data-go="listings">Publish a scholarship or opportunity</button><button data-go="events">Create a community event</button><button data-go="messages">Review contact messages</button></div></div>
+</div>
+<div id="usersView" class="view" hidden><div class="panel"><div class="panel-heading"><h2>Student accounts</h2><button class="secondary" data-refresh="users">Refresh</button></div><div class="table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Country</th><th>University</th><th>Role</th><th>Joined</th></tr></thead><tbody id="usersTable"></tbody></table></div></div></div>
+<div id="listingsView" class="view" hidden><div class="panel"><div class="panel-heading"><h2>Publish a listing</h2></div><form id="listingForm" class="form-grid">
+<label>Type<select name="kind" required><option value="scholarship">Scholarship</option><option value="opportunity">Opportunity</option></select></label>
+<label>Title<input name="title" required maxlength="200"></label><label>Organization<input name="organization"></label><label>Country<input name="country"></label>
+<label>Application URL<input name="application_url" type="url"></label><label>Deadline<input name="deadline" type="date"></label>
+<label class="wide">Description<textarea name="description" required rows="4"></textarea></label><button class="primary" type="submit">Publish listing</button></form></div>
+<div class="panel"><div class="panel-heading"><h2>Existing listings</h2><button class="secondary" data-refresh="listings">Refresh</button></div><div id="listingsList" class="record-list"></div></div></div>
+<div id="eventsView" class="view" hidden><div class="panel"><div class="panel-heading"><h2>Create an event</h2></div><form id="eventForm" class="form-grid"><label>Event title<input name="title" required></label><label>Date and time<input name="event_date" type="datetime-local" required></label><label>Location<input name="location"></label><label>Registration URL<input name="registration_url" type="url"></label><label class="wide">Description<textarea name="description" rows="4" required></textarea></label><button class="primary" type="submit">Create event</button></form></div><div class="panel"><div class="panel-heading"><h2>Existing events</h2><button class="secondary" data-refresh="events">Refresh</button></div><div id="eventsList" class="record-list"></div></div></div>
+<div id="postsView" class="view" hidden><div class="panel"><div class="panel-heading"><h2>Community moderation</h2><button class="secondary" data-refresh="posts">Refresh</button></div><div id="postsList" class="record-list"></div></div></div>
+<div id="messagesView" class="view" hidden><div class="panel"><div class="panel-heading"><h2>Contact inbox</h2><button class="secondary" data-refresh="messages">Refresh</button></div><div id="messagesList" class="record-list"></div></div></div>
+</section>
+</main></div>
+<script src="admin.js"></script>
+</body></html>
