@@ -38,7 +38,6 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") document.que
 
 const loginForm = document.querySelector("#loginModal form");
 if (loginForm) {
-  loginForm.classList.remove("demo-form");
   loginForm.addEventListener("submit", async e => {
     e.preventDefault();
     const feedback = loginForm.querySelector(".form-feedback");
@@ -56,8 +55,7 @@ if (loginForm) {
 }
 const joinForm = document.querySelector("#joinModal form");
 if (joinForm) {
-  joinForm.classList.remove("demo-form");
-  const passwordLabel = document.createElement("label");
+undefined  const passwordLabel = document.createElement("label");
   passwordLabel.innerHTML = 'Create password<input type="password" name="password" minlength="10" autocomplete="new-password" placeholder="At least 10 characters" required>';
   joinForm.querySelector("button").before(passwordLabel);
   joinForm.addEventListener("submit", async e => {
