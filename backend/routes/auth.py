@@ -20,7 +20,7 @@ def register():
         return jsonify(error="Provide a name, valid email, and password of at least 10 characters."), 400
     if User.query.filter(func.lower(User.email) == email).first():
         return jsonify(error="An account with this email already exists."), 409
-    user = User(full_name=name, email=email, role="student")
+    user = User(full_name=name, email=email, country=(data.get("country") or "").strip() or None, role="student")
     user.set_password(password)
     db.session.add(user)
     db.session.commit()
