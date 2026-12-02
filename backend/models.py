@@ -105,3 +105,30 @@ class ContactMessage(db.Model):
     subject = db.Column(db.String(180))
     message = db.Column(db.Text, nullable=False)
     created_at = db.Column(db.DateTime(timezone=True), default=utcnow, nullable=False)
+
+
+class SavedListing(db.Model):
+    __tablename__ = "saved_listing"
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    listing_id = db.Column(db.Integer, db.ForeignKey("listing.id"), nullable=False)
+    created_at = db.Column(db.DateTime(timezone=True), default=utcnow, nullable=False)
+    __table_args__ = (db.UniqueConstraint("user_id", "listing_id", name="uq_saved_listing_user_listing"),)
+
+    def to_dict(self):
+        return {"id": self.id, "listing": self.listing.to_dict(),
+                "created_at": self.created_at.isoformat()}
+
+
+class EventRegistration(db.Model):
+    __tablename__ = "event_registration"
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    event_id = db.Column(db.Integer, db.ForeignKey("event.id"), nullable=False)
+    status = db.Column(db.String(20), nullable=False, default="registered")
+    created_at = db.Column(db.DateTime(timezone=True), default=utcnow, nullable=False)
+    __table_args__ = (db.UniqueConstraint("user_id", "event_id", name="uq_event_registration_user_event"),)
+
+    def to_dict(self):
+        return {"id": self.id, "event": self.event.to_dict(), "status": self.status,
+                "created_at": self.created_at.isoformat()}
