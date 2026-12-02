@@ -94,8 +94,8 @@ For protected endpoints, send `Authorization: Bearer <access_token>`.
 
 For production, create a managed PostgreSQL database with your chosen provider. Copy its connection string into the backend hosting provider's environment variables as `DATABASE_URL`. The application normalizes standard `postgres://` and `postgresql://` URLs for psycopg 3. Keep the connection string private and enable the provider's TLS/SSL connection settings. Never commit credentials to GitHub.
 
-Also set unique randomly generated `SECRET_KEY` and `JWT_SECRET_KEY`, plus the exact allowed `FRONTEND_ORIGINS`. Run database migrations as a deployment/release step before serving traffic.
+Also set `APP_ENV=production`, unique randomly generated `SECRET_KEY` and `JWT_SECRET_KEY`, `DATABASE_URL`, and the exact allowed `FRONTEND_ORIGINS` (for the current GitHub Pages site, the origin is `https://mk2023194.github.io`). The app refuses to start in production when required secrets/database/origin settings are missing or development secrets are still in use. Run database migrations as a deployment/release step before serving traffic. Community author profiles deliberately omit account email addresses; email and role are returned only in authenticated self/admin account responses.
 
 ## Before production
 
-Configure HTTPS, managed PostgreSQL backups, rate limiting, email verification and password reset, abuse reporting/moderation, audit logs, pagination, monitoring and a tested deployment environment. The current implementation is a foundation and has not yet been security-audited or connected to the public frontend.
+Configure HTTPS, managed PostgreSQL backups, rate limiting, email verification and password reset, abuse reporting/moderation, audit logs, pagination, monitoring and a tested deployment environment. The current implementation is a foundation and has not yet been security-audited, deployed to a backend host, or connected to the public frontend. Configure rate limiting, email verification and password reset, abuse reporting/moderation, audit logs, pagination, monitoring and a tested deployment environment before a public launch.
