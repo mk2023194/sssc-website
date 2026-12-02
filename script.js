@@ -55,7 +55,7 @@ if (loginForm) {
 }
 const joinForm = document.querySelector("#joinModal form");
 if (joinForm) {
-undefined  const passwordLabel = document.createElement("label");
+  const passwordLabel = document.createElement("label");
   passwordLabel.innerHTML = 'Create password<input type="password" name="password" minlength="10" autocomplete="new-password" placeholder="At least 10 characters" required>';
   joinForm.querySelector("button").before(passwordLabel);
   joinForm.addEventListener("submit", async e => {
@@ -78,7 +78,7 @@ undefined  const passwordLabel = document.createElement("label");
 }
 function updateHeaderForSession(user) {
   const actions = document.querySelector(".header-actions");
-  if (actions) actions.innerHTML = '<a class="btn btn-outline btn-small" href="student.html">Member Dashboard</a><span style="color:#fff;font-size:12px">Welcome, '+escapeHTML(user.full_name)+'</span><button class="btn btn-outline btn-small" id="signOutButton">Log out</button>';
+  if (actions) actions.innerHTML = '<span style="color:#fff;font-size:12px">Welcome, '+escapeHTML(user.full_name)+'</span><button class="btn btn-outline btn-small" id="signOutButton">Log out</button>';
   document.getElementById("signOutButton")?.addEventListener("click", () => {sessionStorage.removeItem(TOKEN_KEY);location.reload();});
 }
 async function restoreSession() {
