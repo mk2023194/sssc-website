@@ -3,7 +3,7 @@ from functools import wraps
 from flask import Blueprint, request, jsonify
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from extensions import db
-from models import User, Listing, Event, ContactMessage, Post
+from models import User, Listing, Event, ContactMessage, Post, SavedListing, EventRegistration
 
 admin_bp = Blueprint("admin", __name__)
 
@@ -102,6 +102,7 @@ def delete_listing(item_id):
     item = db.session.get(Listing, item_id)
     if not item:
         return jsonify(error="Listing not found."), 404
+    SavedListing.query.filter_by(listing_id=item.id).delete(synchronize_session=False)
     db.session.delete(item)
     db.session.commit()
     return jsonify(message="Listing deleted.")
@@ -118,6 +119,7 @@ def delete_event(event_id):
     item = db.session.get(Event, event_id)
     if not item:
         return jsonify(error="Event not found."), 404
+    EventRegistration.query.filter_by(event_id=item.id).delete(synchronize_session=False)
     db.session.delete(item)
     db.session.commit()
     return jsonify(message="Event deleted.")
