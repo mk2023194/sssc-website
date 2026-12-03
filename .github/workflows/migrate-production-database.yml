@@ -1,0 +1,99 @@
+name: Apply SSSC production database migration
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_production:
+        description: Type APPLY to confirm the production schema migration
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sssc-production-database-migration
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    if: inputs.confirm_production == 'APPLY'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: python -m pip install -r requirements.txt
+
+      - name: Validate production configuration
+        working-directory: backend
+        env:
+          APP_ENV: production
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          SECRET_KEY: ${{ secrets.SECRET_KEY }}
+          JWT_SECRET_KEY: ${{ secrets.JWT_SECRET_KEY }}
+          FRONTEND_ORIGINS: ${{ secrets.FRONTEND_ORIGINS }}
+        run: |
+          python - <<'PY'
+          import os
+          import sys
+          required = ("DATABASE_URL", "SECRET_KEY", "JWT_SECRET_KEY", "FRONTEND_ORIGINS")
+          missing = [key for key in required if not os.getenv(key)]
+          if missing:
+              print("Missing GitHub Actions secrets: " + ", ".join(missing))
+              sys.exit(1)
+          print("Production configuration variables are present.")
+          PY
+
+      - name: Stamp the existing schema as baseline
+        working-directory: backend
+        env:
+          APP_ENV: production
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          SECRET_KEY: ${{ secrets.SECRET_KEY }}
+          JWT_SECRET_KEY: ${{ secrets.JWT_SECRET_KEY }}
+          FRONTEND_ORIGINS: ${{ secrets.FRONTEND_ORIGINS }}
+        run: flask --app app db stamp 0001_baseline
+
+      - name: Apply additive student dashboard migration
+        working-directory: backend
+        env:
+          APP_ENV: production
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          SECRET_KEY: ${{ secrets.SECRET_KEY }}
+          JWT_SECRET_KEY: ${{ secrets.JWT_SECRET_KEY }}
+          FRONTEND_ORIGINS: ${{ secrets.FRONTEND_ORIGINS }}
+        run: flask --app app db upgrade
+
+      - name: Verify migration revision and required tables
+        working-directory: backend
+        env:
+          APP_ENV: production
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          SECRET_KEY: ${{ secrets.SECRET_KEY }}
+          JWT_SECRET_KEY: ${{ secrets.JWT_SECRET_KEY }}
+          FRONTEND_ORIGINS: ${{ secrets.FRONTEND_ORIGINS }}
+        run: |
+          flask --app app db current
+          python - <<'PY'
+          from sqlalchemy import inspect
+          from app import app
+          from extensions import db
+          with app.app_context():
+              tables = set(inspect(db.engine).get_table_names(schema="public"))
+              required = {"saved_listing", "event_registration", "alembic_version"}
+              missing = sorted(required - tables)
+              if missing:
+                  raise SystemExit("Migration verification failed; missing: " + ", ".join(missing))
+              print("SUCCESS: saved_listing, event_registration, and alembic_version exist.")
+          PY
