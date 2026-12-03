@@ -21,3 +21,6 @@
 
 /* Homepage accessibility and visitor navigation improvements. */
 .skip-link{position:absolute;left:16px;top:-60px;z-index:100;background:#f0c32e;color:#061a32;padding:12px 16px;border-radius:8px;font-weight:800;transition:top .2s}.skip-link:focus{top:12px}
+
+/* Clear homepage visitor journey cards */
+.getting-started{background:#f6f8fb}.getting-started .section-lead{margin-bottom:28px}.journey-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;min-height:230px}.journey-card>span{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#071d39;color:#f0c32e;font-weight:800;font-size:13px}.journey-card h3{margin-top:16px}.journey-card p{margin-bottom:18px}.text-link{margin-top:auto;color:#9a7410;font-weight:800;font-size:13px}.text-link:hover{text-decoration:underline}
