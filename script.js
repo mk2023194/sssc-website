@@ -24,6 +24,20 @@ document.querySelectorAll(".main-nav a").forEach(a => a.addEventListener("click"
   mainNav?.classList.remove("open"); menuToggle?.setAttribute("aria-expanded","false");
   if (menuToggle) menuToggle.textContent = "☰";
 }));
+// Close the mobile navigation when visitors tap outside it or press Escape.
+document.addEventListener("click", event => {
+  if (!mainNav?.classList.contains("open")) return;
+  if (mainNav.contains(event.target) || menuToggle?.contains(event.target)) return;
+  mainNav.classList.remove("open");
+  menuToggle?.setAttribute("aria-expanded", "false");
+  if (menuToggle) menuToggle.textContent = "☰";
+});
+document.addEventListener("keydown", event => {
+  if (event.key !== "Escape" || !mainNav?.classList.contains("open")) return;
+  mainNav.classList.remove("open");
+  menuToggle?.setAttribute("aria-expanded", "false");
+  if (menuToggle) menuToggle.textContent = "☰";
+});
 document.querySelectorAll("[data-modal]").forEach(button => button.addEventListener("click", () => {
   const modal = document.getElementById(button.dataset.modal);
   modal?.classList.add("open"); document.body.style.overflow = "hidden";
