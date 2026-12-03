@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Explore education, career and personal development opportunities with SSSC.">
+<title>Discover Opportunities | SSSC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="discover.css">
+</head>
+<body>
+<header class="topbar"><a class="brand" href="index.html"><span>🎓</span><div><b>SSSC</b><small>South Sudan Students Connect</small></div></a><nav><a href="index.html">Home</a><a class="active" href="discover.html">Discover</a><a href="community.html">Community</a></nav><div class="actions"><a class="login" href="login.html">Log in</a><a class="join" href="signup.html">Join SSSC</a></div></header>
+<main>
+<section class="hero"><div class="eyebrow">YOUR NEXT STEP STARTS HERE</div><h1>Discover opportunities.<br><em>Build your future.</em></h1><p>Explore pathways to learn, gain experience, develop skills and move forward with confidence.</p><div class="hero-stats"><span><b>01</b> Education</span><span><b>02</b> Career</span><span><b>03</b> Personal growth</span></div><div class="sample-note">DEMO PREVIEW · All listings on this page are sample examples for design demonstration.</div></section>
+<section class="discover-wrap">
+<div class="section-head"><div><div class="eyebrow">THE OPPORTUNITY HUB</div><h2>Find what moves you forward</h2><p>Search the sample listings or choose a category to explore.</p></div><div class="result-count" id="resultCount" aria-live="polite">6 sample opportunities</div></div>
+<div class="tools"><label class="search"><span>⌕</span><input id="searchInput" type="search" placeholder="Search scholarships, internships, skills..." aria-label="Search opportunities"><kbd>/</kbd></label><div class="filters" role="group" aria-label="Filter by category"><button class="filter active" data-filter="all">All <span>6</span></button><button class="filter" data-filter="education">🎓 Education</button><button class="filter" data-filter="career">💼 Career</button><button class="filter" data-filter="personal">🌱 Personal development</button></div><label class="sort-label">Sort <select id="sortSelect"><option value="featured">Featured first</option><option value="title">Name A–Z</option><option value="category">Category</option></select></label></div>
+<div class="cards" id="opportunityGrid" aria-live="polite"></div>
+<div class="empty" id="emptyState" hidden><span>🔎</span><h3>No matching opportunities</h3><p>Try another keyword or select a different category.</p><button id="clearFilters">Clear filters</button></div>
+</section>
+<section class="share-cta"><div><div class="eyebrow">GROW THE NETWORK</div><h2>Know about an opportunity worth sharing?</h2><p>Help another student move forward. SSSC plans to make it easier to share useful opportunities with the community.</p></div><a class="join" href="mailto:info@sssc.org?subject=Opportunity%20to%20share">Share an opportunity ↗</a></section>
+</main>
+<footer><b>SSSC</b><span>Connecting Students. Empowering Futures.</span><a href="index.html">Back to homepage ↑</a></footer>
+<div class="modal-backdrop" id="detailModal" hidden><section class="detail-modal" role="dialog" aria-modal="true" aria-labelledby="detailTitle"><button class="close" id="closeModal" aria-label="Close details">×</button><div id="detailContent"></div></section></div>
+<script src="discover.js"></script>
+</body></html>
