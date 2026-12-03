@@ -15,6 +15,6 @@
 @media(max-width:520px){.country img,.country.worldwide span{width:65px;height:45px}}
 
 /* SSSC transparent logo: keep its navy lettering readable on the dark header. */
-.site-header .brand{background:#f6f8fb;border-radius:8px;padding:3px 10px;min-width:170px;justify-content:center;}
+.site-header .brand{background:transparent;border-radius:8px;padding:3px 10px;min-width:170px;justify-content:center;}
 @media(max-width:850px){.site-header .brand{min-width:0;padding:2px 5px}.site-header .brand img{width:104px!important;height:70px!important}}
 @media(max-width:520px){.site-header .brand img{width:88px!important;height:60px!important}}
