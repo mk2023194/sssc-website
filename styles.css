@@ -24,3 +24,7 @@
 
 /* Clear homepage visitor journey cards */
 .getting-started{background:#f6f8fb}.getting-started .section-lead{margin-bottom:28px}.journey-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;min-height:230px}.journey-card>span{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#071d39;color:#f0c32e;font-weight:800;font-size:13px}.journey-card h3{margin-top:16px}.journey-card p{margin-bottom:18px}.text-link{margin-top:auto;color:#9a7410;font-weight:800;font-size:13px}.text-link:hover{text-decoration:underline}
+
+
+/* About section values line */
+.about-values{max-width:900px;margin:30px auto 0;padding:16px 20px;border-top:1px solid #e5eaf0;color:#68778a;font-size:13px;line-height:1.7}.about-values strong{color:#9a7410;letter-spacing:.3px}
