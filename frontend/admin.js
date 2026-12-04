@@ -16,8 +16,9 @@ $("#adminNav").addEventListener("click",async e=>{const button=e.target.closest(
 document.addEventListener("click",async e=>{const go=e.target.closest("[data-go]");if(go){showView(go.dataset.go);await loadView(go.dataset.go)}const refresh=e.target.closest("[data-refresh]");if(refresh)await loadView(refresh.dataset.refresh);const del=e.target.closest("[data-delete]");if(del&&confirm("Delete this record? This action cannot be undone.")){try{await api(del.dataset.delete,{method:"DELETE"});notice("Record deleted.");await loadView(del.dataset.refresh);await loadOverview()}catch(error){notice(error.message)}}const profile=e.target.closest("[data-student-view]");if(profile)showStudentProfile(profile.dataset.studentView);const role=e.target.closest("[data-role-save]");if(role){const select=role.parentElement.querySelector("select");const nextRole=select.value;if(!confirm("Change this account role to "+nextRole+"? This affects its permissions."))return;try{await api("/admin/users/"+role.dataset.roleSave+"/role",{method:"PATCH",body:JSON.stringify({role:nextRole})});notice("User role updated.");await loadUsers(studentPage);await loadOverview();}catch(error){notice(error.message);await loadUsers(studentPage)}}});
 async function loadOverview(){try{const d=await api("/admin/dashboard");const cards=[
 ["♙","User accounts",d.users,"Registered accounts across SSSC"],
-["◇","Scholarships",d.scholarships,"Published scholarship listings"],
-["✦","Opportunities",d.opportunities,"Career and academic opportunities"],
+["◇","Published scholarships",d.scholarships,"Verified listings visible to students"],
+["◷","Awaiting verification",d.scholarship_review,"Scholarship leads not yet public"],
+["✦","Opportunities",d.opportunities,"Published career and academic opportunities"],
 ["▣","Events",d.events,"Events listed on the platform"],
 ["✉","Contact messages",d.contact_messages,"Messages received from visitors"],
 ["☷","Community posts",d.posts,"Posts shared by students"]
