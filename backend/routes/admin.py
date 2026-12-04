@@ -139,6 +139,20 @@ def update_listing(item_id):
         parsed = urlparse(item.source_url)
         if parsed.scheme != "https" or not parsed.hostname:
             return jsonify(error="Official source URL must be a valid HTTPS address."), 400
+    verification_fields = {"source_url", "eligibility_summary", "funding_type", "funding_details",
+                           "application_url", "application_status", "deadline"}
+    verification_data_changed = bool(verification_fields.intersection(data.keys()))
+    if verification_data_changed and "verification_checks" not in data:
+        item.official_source_checked = False
+        item.eligibility_checked = False
+        item.funding_checked = False
+        item.deadline_checked = False
+        item.application_link_checked = False
+        item.verification_status = "pending"
+        item.verified_by = None
+        item.verified_at = None
+        if item.status == "published" and data.get("status") != "published":
+            item.status = "pending_review"
     if "verification_checks" in data:
         checks = data.get("verification_checks") or {}
         fields = {
