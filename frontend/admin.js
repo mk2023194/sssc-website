@@ -70,7 +70,7 @@ function record(title,meta,description,deletePath,refresh){return '<article clas
 function listingRecord(x){
  const pending=x.status==="pending_review";
  const sourceFromDescription=(x.description||"").split("SOURCE ARTICLE:")[1];
- const discovered=x.source_url||(sourceFromDescription?sourceFromDescription.trim().split("\\n")[0]:"");
+ const discovered=x.source_url||(sourceFromDescription?sourceFromDescription.trim().split(String.fromCharCode(10))[0]:"");
  const fundingOptions=[["fully_funded","Fully funded"],["partially_funded","Partially funded"],["tuition_only","Tuition only"],["stipend_only","Stipend only"],["other","Other / mixed package"]];
  const selected=(value,current)=>value===current?" selected":"";
  const check=(key,label)=>'<label class="verify-check"><input type="checkbox" name="'+key+'"> '+label+'</label>';
