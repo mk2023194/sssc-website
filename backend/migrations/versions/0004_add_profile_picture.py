@@ -13,6 +13,8 @@ depends_on = None
 
 def upgrade():
     op.add_column("user", sa.Column("profile_picture_url", sa.String(length=1000), nullable=True))
+    op.add_column("user", sa.Column("profile_picture_public_id", sa.String(length=255), nullable=True))
 
 def downgrade():
+    op.drop_column("user", "profile_picture_public_id")
     op.drop_column("user", "profile_picture_url")
