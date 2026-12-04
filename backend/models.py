@@ -16,6 +16,7 @@ class User(db.Model):
     course = db.Column(db.String(180))
     bio = db.Column(db.Text)
     profile_picture_url = db.Column(db.String(1000))
+    profile_picture_public_id = db.Column(db.String(255))
     created_at = db.Column(db.DateTime(timezone=True), default=utcnow, nullable=False)
 
     posts = db.relationship("Post", backref="author", lazy=True)
