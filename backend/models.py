@@ -134,3 +134,28 @@ class EventRegistration(db.Model):
     def to_dict(self):
         return {"id": self.id, "event": self.event.to_dict(), "status": self.status,
                 "created_at": self.created_at.isoformat()}
+
+
+class DirectMessage(db.Model):
+    __tablename__ = "direct_message"
+    id = db.Column(db.Integer, primary_key=True)
+    sender_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False, index=True)
+    recipient_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False, index=True)
+    body = db.Column(db.Text, nullable=False)
+    is_read = db.Column(db.Boolean, nullable=False, default=False, server_default=db.false())
+    created_at = db.Column(db.DateTime(timezone=True), default=utcnow, nullable=False, index=True)
+    read_at = db.Column(db.DateTime(timezone=True))
+
+    sender = db.relationship("User", foreign_keys=[sender_id], lazy="joined")
+    recipient = db.relationship("User", foreign_keys=[recipient_id], lazy="joined")
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "sender_id": self.sender_id,
+            "recipient_id": self.recipient_id,
+            "body": self.body,
+            "is_read": self.is_read,
+            "created_at": self.created_at.isoformat(),
+            "read_at": self.read_at.isoformat() if self.read_at else None,
+        }
