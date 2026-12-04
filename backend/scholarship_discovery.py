@@ -100,6 +100,8 @@ def discover():
                         country="International",
                         application_url=None,
                         deadline=None,
+                        source_url=link,
+                        application_status="unknown",
                         status="pending_review",
                     )
                     db.session.add(item)
