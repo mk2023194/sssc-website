@@ -67,8 +67,25 @@ if(view==="events"){const d=await api("/admin/events");$("#eventsList").innerHTM
 if(view==="posts"){const d=await api("/admin/posts");$("#postsList").innerHTML=d.posts.map(x=>record(x.title,x.author?.full_name||"Member",x.body,"/admin/posts/"+x.id,"posts")).join("")||"<p>No community posts yet.</p>"}
 if(view==="messages"){const d=await api("/admin/contact-messages");$("#messagesList").innerHTML=d.messages.map(x=>'<article class="record"><div><h3>'+escapeHtml(x.subject||"Message from "+x.name)+'</h3><small>'+escapeHtml(x.name)+' · '+escapeHtml(x.email)+' · '+new Date(x.created_at).toLocaleString()+'</small><p>'+escapeHtml(x.message)+'</p></div></article>').join("")||"<p>Your inbox is empty.</p>"}notice("");}catch(error){notice(error.message)}}
 function record(title,meta,description,deletePath,refresh){return '<article class="record"><div><h3>'+escapeHtml(title)+'</h3><small>'+escapeHtml(meta)+'</small><p>'+escapeHtml(description)+'</p></div><button class="danger" data-delete="'+deletePath+'" data-refresh="'+refresh+'">Delete</button></article>'}
-function listingRecord(x){const pending=x.status==="pending_review";return '<article class="record"><div><h3>'+escapeHtml(x.title)+'</h3><small>'+escapeHtml(x.kind+' · '+(x.organization||'No organization')+' · Status: '+(x.status||'published'))+'</small><p>'+escapeHtml(x.description)+'</p></div><div class="record-actions">'+(pending?'<button type="button" data-publish-listing="'+x.id+'">Verify & publish</button>':'')+'<button class="danger" data-delete="/admin/listings/'+x.id+'" data-refresh="listings">Delete</button></div></article>'}
-$("#listingForm").addEventListener("submit",async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.currentTarget));try{await api("/admin/listings",{method:"POST",body:JSON.stringify(d)});e.currentTarget.reset();notice("Listing published.");await loadView("listings");await loadOverview()}catch(error){notice(error.message)}});
+function listingRecord(x){
+ const pending=x.status==="pending_review";
+ const discovered=(x.source_url||((x.description||"").match(/SOURCE ARTICLE:\\s*(https:\\/\\/[^\\s]+)/i)||[])[1]||"");
+ const fundingOptions=[["fully_funded","Fully funded"],["partially_funded","Partially funded"],["tuition_only","Tuition only"],["stipend_only","Stipend only"],["other","Other / mixed package"]];
+ const selected=(value,current)=>value===current?" selected":"";
+ const check=(key,label)=>'<label class="verify-check"><input type="checkbox" name="'+key+'"> '+label+'</label>';
+ const review=pending?'<details class="verification-panel"><summary>Review evidence and verify before publishing</summary><form class="verification-form" data-listing-id="'+x.id+'">'+
+ '<label>Official provider notice / source URL<input name="source_url" type="url" required value="'+escapeHtml(discovered)+'" placeholder="https://official-provider.org/scholarship"></label>'+
+ '<label>South Sudanese eligibility summary<textarea name="eligibility_summary" required rows="2" placeholder="State whether South Sudanese citizens are eligible and any restrictions."></textarea></label>'+
+ '<label>Funding type<select name="funding_type" required><option value="">Select confirmed funding type</option>'+fundingOptions.map(([v,l])=>'<option value="'+v+'">'+l+'</option>').join("")+'</select></label>'+
+ '<label>What the award actually covers<textarea name="funding_details" required rows="2" placeholder="Tuition, stipend, accommodation, insurance, travel; state exclusions too."></textarea></label>'+
+ '<div class="verify-two"><label>Application status<select name="application_status" required><option value="">Confirm current status</option><option value="open">Open now</option><option value="upcoming">Upcoming / not open yet</option><option value="closed">Closed</option></select></label><label>Deadline (leave blank if none / not announced)<input name="deadline" type="date" value="'+escapeHtml(x.deadline||"")+'"></label></div>'+
+ '<label>Application link (if separate from official notice)<input name="application_url" type="url" value="'+escapeHtml(x.application_url||"")+'" placeholder="https://apply.official-provider.org"></label>'+
+ '<label>Internal verification notes<textarea name="verification_notes" rows="2" placeholder="Record contact confirmation, date checked, conditions or uncertainty."></textarea></label>'+
+ '<div class="verify-checklist"><strong>Confirm each check against the official provider:</strong>'+check("official_source","I opened the original official provider notice (not just a news article).")+check("eligibility","I checked nationality, residence, study level and other eligibility conditions.")+check("funding","I checked the exact funding package and exclusions.")+check("deadline","I checked the deadline and whether applications are open, upcoming or closed.")+check("application_link","I tested the application link or confirmed the official application route.")+'</div>'+
+ '<button class="primary" type="submit">Complete verification &amp; publish</button></form></details>':'';
+ return '<article class="record scholarship-record"><div><h3>'+escapeHtml(x.title)+'</h3><small>'+escapeHtml(x.kind+' · '+(x.organization||'No organization')+' · Status: '+(x.status||'published')+' · Verification: '+(x.verification_status||'not recorded'))+'</small><p>'+escapeHtml(x.description)+'</p>'+(x.source_url?'<p><strong>Discovered source:</strong> <a href="'+escapeHtml(x.source_url)+'" target="_blank" rel="noopener noreferrer">Open source article</a></p>':'')+'</div><div class="record-actions">'+review+(pending?'<button class="danger" type="button" data-reject-listing="'+x.id+'">Reject lead</button>':'')+'<button class="danger" data-delete="/admin/listings/'+x.id+'" data-refresh="listings">Delete</button></div></article>';
+}
+$("#listingForm").addEventListener("submit",async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.currentTarget));try{await api("/admin/listings",{method:"POST",body:JSON.stringify(d)});e.currentTarget.reset();notice("Scholarship submitted for verification; it has not been published.");await loadView("listings");await loadOverview()}catch(error){notice(error.message)}});
 $("#eventForm").addEventListener("submit",async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.currentTarget));d.event_date=new Date(d.event_date).toISOString();try{await api("/admin/events",{method:"POST",body:JSON.stringify(d)});e.currentTarget.reset();notice("Event created.");await loadView("events");await loadOverview()}catch(error){notice(error.message)}});
 $("#overviewRefresh")?.addEventListener("click",loadOverview);
 $("#overviewScholarshipRefresh")?.addEventListener("click",loadOverview);
@@ -96,13 +113,31 @@ async function importVerifiedCollection(){
    await api("/admin/listings",{method:"POST",body:JSON.stringify(item)});
    existing.add(key);added++;
   }
-  notice("Import complete: "+added+" published, "+skipped+" already existed and were skipped. Please review the listings and their official links.");
+  notice("Import complete: "+added+" scholarship leads queued for verification, "+skipped+" duplicates skipped. None were automatically published.");
   await loadView("listings");await loadOverview();
  }catch(error){notice("Import stopped after "+added+" successful additions. "+error.message+" Refresh the listings before retrying; existing titles will be skipped.");}
  finally{button.disabled=false;button.textContent=original;}
 }
 $("#importVerifiedCollection")?.addEventListener("click",importVerifiedCollection);
 $("#importVerifiedCollectionOverview")?.addEventListener("click",importVerifiedCollection);
-document.addEventListener("click",async e=>{const button=e.target.closest("[data-publish-listing]");if(!button)return;const id=button.dataset.publishListing;if(!confirm("Have you checked the official provider page, funding amount, eligibility and deadline? Publish this listing for students?"))return;button.disabled=true;try{await api("/admin/listings/"+id,{method:"PATCH",body:JSON.stringify({status:"published"})});notice("Listing published.");await loadView("listings");await loadOverview()}catch(error){notice("Could not publish listing: "+error.message);button.disabled=false}});
+document.addEventListener("submit",async e=>{
+ const form=e.target.closest(".verification-form");if(!form)return;e.preventDefault();
+ const data=new FormData(form),checks={official_source:data.get("official_source")==="on",eligibility:data.get("eligibility")==="on",funding:data.get("funding")==="on",deadline:data.get("deadline_checked")==="on",application_link:data.get("application_link")==="on"};
+ // Deadline checkbox has its own name; read it separately from the date input.
+ checks.deadline=form.querySelector('[name="deadline_checked"]').checked;
+ if(!Object.values(checks).every(Boolean)){notice("Please complete all five verification checks before publishing.");return;}
+ const payload={status:"published",source_url:data.get("source_url"),eligibility_summary:data.get("eligibility_summary"),funding_type:data.get("funding_type"),funding_details:data.get("funding_details"),application_status:data.get("application_status"),deadline:data.get("deadline")||null,application_url:data.get("application_url")||null,verification_notes:data.get("verification_notes"),verification_checks:checks};
+ const button=form.querySelector('button[type="submit"]');button.disabled=true;button.textContent="Verifying…";
+ try{await api("/admin/listings/"+form.dataset.listingId,{method:"PATCH",body:JSON.stringify(payload)});notice("Verification saved and scholarship published.");await loadView("listings");await loadOverview();}
+ catch(error){notice("Could not publish: "+error.message);button.disabled=false;button.textContent="Complete verification & publish";}
+});
+document.addEventListener("click",async e=>{
+ const button=e.target.closest("[data-reject-listing]");if(!button)return;
+ const reason=prompt("Why is this scholarship lead being rejected? This note will be saved in the review record.");
+ if(reason===null)return;
+ button.disabled=true;
+ try{await api("/admin/listings/"+button.dataset.rejectListing,{method:"PATCH",body:JSON.stringify({status:"rejected",verification_notes:reason})});notice("Scholarship lead rejected and recorded.");await loadView("listings");await loadOverview();}
+ catch(error){notice("Could not reject lead: "+error.message);button.disabled=false;}
+});
 
 if(token)boot();
