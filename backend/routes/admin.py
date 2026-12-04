@@ -98,20 +98,87 @@ def create_listing():
     if data.get("deadline"):
         try: deadline = date.fromisoformat(data["deadline"])
         except ValueError: return jsonify(error="Deadline must use YYYY-MM-DD."), 400
+    from urllib.parse import urlparse
+    source_url = (data.get("source_url") or "").strip()
+    application_url = (data.get("application_url") or "").strip() or None
+    for label, candidate in (("Source", source_url), ("Application", application_url)):
+        if candidate and (urlparse(candidate).scheme != "https" or not urlparse(candidate).hostname):
+            return jsonify(error=f"{label} URL must be a valid HTTPS address."), 400
+    # Scholarship submissions stay in review until the verification checklist is completed.
     item = Listing(kind=kind, title=title, description=description,
                    organization=data.get("organization"), country=data.get("country"),
-                   application_url=data.get("application_url"), deadline=deadline)
+                   application_url=application_url, deadline=deadline,
+                   source_url=source_url or None,
+                   status="pending_review" if kind == "scholarship" else "published")
     db.session.add(item); db.session.commit()
     return jsonify(item=item.to_dict()), 201
 
 @admin_bp.patch("/listings/<int:item_id>")
 @admin_required
 def update_listing(item_id):
+    from urllib.parse import urlparse
     item = db.session.get(Listing, item_id)
     if not item: return jsonify(error="Listing not found."), 404
     data = request.get_json(silent=True) or {}
-    for field in ("title", "organization", "description", "country", "application_url", "status"):
-        if field in data: setattr(item, field, data[field])
+    allowed = ("title", "organization", "description", "country", "application_url",
+               "source_url", "eligibility_summary", "funding_type", "funding_details",
+               "application_status", "verification_notes")
+    for field in allowed:
+        if field in data:
+            setattr(item, field, data[field])
+    if "deadline" in data:
+        try:
+            item.deadline = date.fromisoformat(data["deadline"]) if data["deadline"] else None
+        except (TypeError, ValueError):
+            return jsonify(error="Deadline must use YYYY-MM-DD."), 400
+    if "application_url" in data and item.application_url:
+        parsed = urlparse(item.application_url)
+        if parsed.scheme != "https" or not parsed.hostname:
+            return jsonify(error="Application URL must be a valid HTTPS address."), 400
+    if "source_url" in data and item.source_url:
+        parsed = urlparse(item.source_url)
+        if parsed.scheme != "https" or not parsed.hostname:
+            return jsonify(error="Official source URL must be a valid HTTPS address."), 400
+    if "verification_checks" in data:
+        checks = data.get("verification_checks") or {}
+        fields = {
+            "official_source_checked": "official_source",
+            "eligibility_checked": "eligibility",
+            "funding_checked": "funding",
+            "deadline_checked": "deadline",
+            "application_link_checked": "application_link",
+        }
+        for field, key in fields.items():
+            setattr(item, field, checks.get(key) is True)
+    requested_status = data.get("status")
+    if requested_status:
+        if requested_status not in ("pending_review", "published", "rejected", "expired"):
+            return jsonify(error="Invalid listing status."), 400
+        if requested_status == "published" and item.kind == "scholarship":
+            required_checks = (
+                item.official_source_checked, item.eligibility_checked,
+                item.funding_checked, item.deadline_checked, item.application_link_checked
+            )
+            if not all(required_checks):
+                return jsonify(error="Complete all five verification checks before publishing."), 400
+            if not item.source_url or not item.eligibility_summary or not item.funding_details:
+                return jsonify(error="Add the official source, South Sudanese eligibility summary and funding details before publishing."), 400
+            if item.funding_type not in ("fully_funded", "partially_funded", "tuition_only", "stipend_only", "other"):
+                return jsonify(error="Select a confirmed funding type."), 400
+            if item.application_status not in ("open", "upcoming", "closed"):
+                return jsonify(error="Confirm whether applications are open, upcoming or closed."), 400
+            if item.application_url:
+                parsed = urlparse(item.application_url)
+                if parsed.scheme != "https" or not parsed.hostname:
+                    return jsonify(error="The application URL must be a valid HTTPS address."), 400
+            item.verification_status = "verified"
+            item.verified_by = int(get_jwt_identity())
+            item.verified_at = datetime.now().astimezone()
+        elif requested_status == "rejected":
+            item.verification_status = "rejected"
+            item.verified_by = int(get_jwt_identity())
+            item.verified_at = datetime.now().astimezone()
+        item.status = requested_status
     db.session.commit()
     return jsonify(item=item.to_dict())
 
