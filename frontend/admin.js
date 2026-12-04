@@ -69,7 +69,8 @@ if(view==="messages"){const d=await api("/admin/contact-messages");$("#messagesL
 function record(title,meta,description,deletePath,refresh){return '<article class="record"><div><h3>'+escapeHtml(title)+'</h3><small>'+escapeHtml(meta)+'</small><p>'+escapeHtml(description)+'</p></div><button class="danger" data-delete="'+deletePath+'" data-refresh="'+refresh+'">Delete</button></article>'}
 function listingRecord(x){
  const pending=x.status==="pending_review";
- const discovered=x.source_url||"";
+ const sourceFromDescription=(x.description||"").split("SOURCE ARTICLE:")[1];
+ const discovered=x.source_url||(sourceFromDescription?sourceFromDescription.trim().split("\\n")[0]:"");
  const fundingOptions=[["fully_funded","Fully funded"],["partially_funded","Partially funded"],["tuition_only","Tuition only"],["stipend_only","Stipend only"],["other","Other / mixed package"]];
  const selected=(value,current)=>value===current?" selected":"";
  const check=(key,label)=>'<label class="verify-check"><input type="checkbox" name="'+key+'"> '+label+'</label>';
