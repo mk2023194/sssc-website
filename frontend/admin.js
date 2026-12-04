@@ -27,4 +27,5 @@ if(view==="messages"){const d=await api("/admin/contact-messages");$("#messagesL
 function record(title,meta,description,deletePath,refresh){return '<article class="record"><div><h3>'+escapeHtml(title)+'</h3><small>'+escapeHtml(meta)+'</small><p>'+escapeHtml(description)+'</p></div><button class="danger" data-delete="'+deletePath+'" data-refresh="'+refresh+'">Delete</button></article>'}
 $("#listingForm").addEventListener("submit",async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.currentTarget));try{await api("/admin/listings",{method:"POST",body:JSON.stringify(d)});e.currentTarget.reset();notice("Listing published.");await loadView("listings");await loadOverview()}catch(error){notice(error.message)}});
 $("#eventForm").addEventListener("submit",async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.currentTarget));d.event_date=new Date(d.event_date).toISOString();try{await api("/admin/events",{method:"POST",body:JSON.stringify(d)});e.currentTarget.reset();notice("Event created.");await loadView("events");await loadOverview()}catch(error){notice(error.message)}});
-$("#overviewRefresh")?.addEventListener("click",loadOverview);\nif(token)boot();
+$("#overviewRefresh")?.addEventListener("click",loadOverview);
+if(token)boot();
