@@ -55,16 +55,6 @@ jobs:
           print("Production configuration variables are present.")
           PY
 
-      - name: Stamp the existing schema as baseline
-        working-directory: backend
-        env:
-          APP_ENV: production
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
-          SECRET_KEY: ${{ secrets.SECRET_KEY }}
-          JWT_SECRET_KEY: ${{ secrets.JWT_SECRET_KEY }}
-          FRONTEND_ORIGINS: ${{ secrets.FRONTEND_ORIGINS }}
-        run: flask --app app db stamp 0001_baseline
-
       - name: Apply additive student dashboard migration
         working-directory: backend
         env:
@@ -95,5 +85,5 @@ jobs:
               missing = sorted(required - tables)
               if missing:
                   raise SystemExit("Migration verification failed; missing: " + ", ".join(missing))
-              print("SUCCESS: saved_listing, event_registration, and alembic_version exist.")
+              from sqlalchemy import inspect\n              columns = {column["name"] for column in inspect(db.engine).get_columns("user", schema="public")}\n              if not {"profile_picture_url", "profile_picture_public_id"}.issubset(columns):\n                  raise SystemExit("Profile picture columns are missing from user table.")\n              print("SUCCESS: student tables and profile picture columns are present.")
           PY
