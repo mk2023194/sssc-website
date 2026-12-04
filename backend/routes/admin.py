@@ -20,8 +20,10 @@ def admin_required(fn):
 @admin_bp.get("/dashboard")
 @admin_required
 def dashboard():
-    return jsonify(users=User.query.count(), scholarships=Listing.query.filter_by(kind="scholarship").count(),
-                   opportunities=Listing.query.filter_by(kind="opportunity").count(),
+    return jsonify(users=User.query.count(),
+                   scholarships=Listing.query.filter_by(kind="scholarship", status="published").count(),
+                   scholarship_review=Listing.query.filter_by(kind="scholarship", status="pending_review").count(),
+                   opportunities=Listing.query.filter_by(kind="opportunity", status="published").count(),
                    events=Event.query.count(), contact_messages=ContactMessage.query.count(), posts=Post.query.count())
 
 @admin_bp.get("/users")
