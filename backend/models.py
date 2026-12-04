@@ -77,6 +77,20 @@ class Listing(db.Model):
     application_url = db.Column(db.String(1000))
     deadline = db.Column(db.Date)
     status = db.Column(db.String(20), nullable=False, default="published")
+    source_url = db.Column(db.String(1000))
+    eligibility_summary = db.Column(db.Text)
+    funding_type = db.Column(db.String(40))
+    funding_details = db.Column(db.Text)
+    application_status = db.Column(db.String(20), nullable=False, default="unknown")
+    verification_status = db.Column(db.String(20), nullable=False, default="pending")
+    official_source_checked = db.Column(db.Boolean, nullable=False, default=False)
+    eligibility_checked = db.Column(db.Boolean, nullable=False, default=False)
+    funding_checked = db.Column(db.Boolean, nullable=False, default=False)
+    deadline_checked = db.Column(db.Boolean, nullable=False, default=False)
+    application_link_checked = db.Column(db.Boolean, nullable=False, default=False)
+    verification_notes = db.Column(db.Text)
+    verified_by = db.Column(db.Integer, db.ForeignKey("user.id"))
+    verified_at = db.Column(db.DateTime(timezone=True))
     created_at = db.Column(db.DateTime(timezone=True), default=utcnow, nullable=False)
 
     def to_dict(self):
@@ -84,7 +98,20 @@ class Listing(db.Model):
                 "organization": self.organization, "description": self.description,
                 "country": self.country, "application_url": self.application_url,
                 "deadline": self.deadline.isoformat() if self.deadline else None,
-                "status": self.status, "created_at": self.created_at.isoformat()}
+                "status": self.status, "source_url": self.source_url,
+                "eligibility_summary": self.eligibility_summary,
+                "funding_type": self.funding_type, "funding_details": self.funding_details,
+                "application_status": self.application_status,
+                "verification_status": self.verification_status,
+                "official_source_checked": self.official_source_checked,
+                "eligibility_checked": self.eligibility_checked,
+                "funding_checked": self.funding_checked,
+                "deadline_checked": self.deadline_checked,
+                "application_link_checked": self.application_link_checked,
+                "verification_notes": self.verification_notes,
+                "verified_by": self.verified_by,
+                "verified_at": self.verified_at.isoformat() if self.verified_at else None,
+                "created_at": self.created_at.isoformat()}
 
 class Event(db.Model):
     id = db.Column(db.Integer, primary_key=True)
