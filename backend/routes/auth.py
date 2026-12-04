@@ -1,5 +1,10 @@
 import re
-from flask import Blueprint, request, jsonify
+import os
+from io import BytesIO
+from PIL import Image, UnidentifiedImageError
+import cloudinary
+import cloudinary.uploader
+from flask import Blueprint, request, jsonify, current_app
 from flask_jwt_extended import create_access_token, get_jwt_identity, jwt_required
 from sqlalchemy import func
 from extensions import db
@@ -75,3 +80,88 @@ def change_password():
     user.set_password(new_password)
     db.session.commit()
     return jsonify(message="Password updated successfully. Please sign in again.")
+
+
+@auth_bp.post("/me/profile-picture")
+@jwt_required()
+def upload_profile_picture():
+    user = db.session.get(User, int(get_jwt_identity()))
+    if not user:
+        return jsonify(error="Account not found."), 404
+
+    uploaded = request.files.get("photo")
+    if not uploaded or not uploaded.filename:
+        return jsonify(error="Choose an image to upload."), 400
+
+    if not (os.getenv("CLOUDINARY_CLOUD_NAME") and os.getenv("CLOUDINARY_API_KEY") and os.getenv("CLOUDINARY_API_SECRET")):
+        return jsonify(error="Profile photo storage is not configured yet. Please contact the SSSC team."), 503
+
+    raw = uploaded.read()
+    if not raw or len(raw) > 5 * 1024 * 1024:
+        return jsonify(error="Choose an image smaller than 5 MB."), 400
+
+    try:
+        image = Image.open(BytesIO(raw))
+        if image.format not in ("JPEG", "PNG", "WEBP"):
+            return jsonify(error="Use a JPG, PNG or WEBP image."), 400
+        image.verify()
+    except (UnidentifiedImageError, OSError, ValueError):
+        return jsonify(error="The selected file is not a valid image."), 400
+
+    cloudinary.config(
+        cloud_name=os.environ["CLOUDINARY_CLOUD_NAME"],
+        api_key=os.environ["CLOUDINARY_API_KEY"],
+        api_secret=os.environ["CLOUDINARY_API_SECRET"],
+        secure=True,
+    )
+    try:
+        result = cloudinary.uploader.upload(
+            BytesIO(raw),
+            folder="sssc/student-profiles",
+            resource_type="image",
+            allowed_formats=["jpg", "jpeg", "png", "webp"],
+            transformation=[
+                {"width": 600, "height": 600, "crop": "fill", "gravity": "face"},
+                {"quality": "auto", "fetch_format": "auto"},
+            ],
+        )
+    except Exception:
+        current_app.logger.exception("Student profile photo upload failed")
+        return jsonify(error="We could not upload your photo right now. Please try again."), 502
+
+    old_public_id = user.profile_picture_public_id
+    user.profile_picture_url = result.get("secure_url")
+    user.profile_picture_public_id = result.get("public_id")
+    db.session.commit()
+
+    if old_public_id:
+        try:
+            cloudinary.uploader.destroy(old_public_id, resource_type="image")
+        except Exception:
+            current_app.logger.warning("Could not remove replaced profile photo %s", old_public_id)
+
+    return jsonify(message="Profile picture updated.", user=user.public_dict())
+
+
+@auth_bp.delete("/me/profile-picture")
+@jwt_required()
+def delete_profile_picture():
+    user = db.session.get(User, int(get_jwt_identity()))
+    if not user:
+        return jsonify(error="Account not found."), 404
+    old_public_id = user.profile_picture_public_id
+    user.profile_picture_url = None
+    user.profile_picture_public_id = None
+    db.session.commit()
+    if old_public_id and os.getenv("CLOUDINARY_CLOUD_NAME") and os.getenv("CLOUDINARY_API_KEY") and os.getenv("CLOUDINARY_API_SECRET"):
+        cloudinary.config(
+            cloud_name=os.environ["CLOUDINARY_CLOUD_NAME"],
+            api_key=os.environ["CLOUDINARY_API_KEY"],
+            api_secret=os.environ["CLOUDINARY_API_SECRET"],
+            secure=True,
+        )
+        try:
+            cloudinary.uploader.destroy(old_public_id, resource_type="image")
+        except Exception:
+            current_app.logger.warning("Could not remove deleted profile photo %s", old_public_id)
+    return jsonify(message="Profile picture removed.", user=user.public_dict())
