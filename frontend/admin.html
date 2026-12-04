@@ -35,7 +35,7 @@
   <div class="welcome-copy"><span class="eyebrow">ADMINISTRATION CENTER</span><h2>Welcome back, Administrator</h2><p>Here is what's happening across South Sudan Students Connect.</p></div>
   <div class="welcome-meta"><span class="live-dot"></span><span>System overview</span><strong id="overviewDate">Today</strong></div>
 </section>
-<div class="section-intro"><div><span class="eyebrow">AT A GLANCE</span><h2>Platform overview</h2><p>Key totals from your SSSC platform.</p></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="secondary" id="overviewRefresh">↻ Refresh data</button><button class="primary" id="importVerifiedCollectionOverview" type="button">Import 6 verified scholarships</button></div></div>
+<div class="section-intro"><div><span class="eyebrow">AT A GLANCE</span><h2>Platform overview</h2><p>Key totals from your SSSC platform.</p></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="secondary" id="overviewRefresh">↻ Refresh data</button><button class="primary" id="importVerifiedCollectionOverview" type="button">Import 6 researched leads</button></div></div>
 <div class="stats-grid" id="statsGrid"></div>
 <section class="panel" style="margin-top:22px"><div class="panel-heading"><div><span class="eyebrow">DISCOVERED SCHOLARSHIPS</span><h2>Scholarship records</h2><p>All scholarship leads currently stored in SSSC, including records awaiting verification.</p><small id="overviewScholarshipCount">Loading scholarship records…</small></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="secondary" id="overviewScholarshipRefresh" type="button">↻ Refresh list</button><button class="secondary" type="button" data-go="listings">Open full listings</button></div></div><div id="overviewScholarshipList" class="record-list"></div></section>
 <div class="overview-bottom">
@@ -69,7 +69,7 @@
 </div>
 <div class="student-detail-backdrop" id="studentDetailBackdrop" hidden><section class="student-detail-card" role="dialog" aria-modal="true" aria-labelledby="studentDetailTitle"><button class="student-detail-close" id="studentDetailClose" aria-label="Close profile">×</button><span class="eyebrow">STUDENT PROFILE</span><h2 id="studentDetailTitle">Student details</h2><div id="studentDetailBody"></div></section></div>
 </div>
-<div id="listingsView" class="view" hidden><div class="panel"><div class="panel-heading"><div><h2>Publish a listing</h2><p>Publish verified scholarships and opportunities for SSSC students.</p></div><button class="secondary" id="importVerifiedCollection" type="button">Import verified collection (6)</button></div><form id="listingForm" class="form-grid">
+<div id="listingsView" class="view" hidden><div class="panel"><div class="panel-heading"><div><h2>Publish a listing</h2><p>Publish verified scholarships and opportunities for SSSC students.</p></div><button class="secondary" id="importVerifiedCollection" type="button">Import researched leads (6)</button></div><form id="listingForm" class="form-grid">
 <label>Type<select name="kind" required><option value="scholarship">Scholarship</option><option value="opportunity">Opportunity</option></select></label>
 <label>Title<input name="title" required maxlength="200"></label><label>Organization<input name="organization"></label><label>Country<input name="country"></label>
 <label>Application URL<input name="application_url" type="url"></label><label>Deadline<input name="deadline" type="date"></label>
