@@ -15,6 +15,7 @@ class User(db.Model):
     university = db.Column(db.String(180))
     course = db.Column(db.String(180))
     bio = db.Column(db.Text)
+    profile_picture_url = db.Column(db.String(1000))
     created_at = db.Column(db.DateTime(timezone=True), default=utcnow, nullable=False)
 
     posts = db.relationship("Post", backref="author", lazy=True)
@@ -31,6 +32,7 @@ class User(db.Model):
         return {
             "id": self.id, "full_name": self.full_name, "country": self.country,
             "university": self.university, "course": self.course, "bio": self.bio,
+            "profile_picture_url": self.profile_picture_url,
         }
 
     def public_dict(self):
