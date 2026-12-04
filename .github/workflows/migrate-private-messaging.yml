@@ -1,0 +1,75 @@
+name: Apply SSSC private messaging migration
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_production:
+        description: Type APPLY to add the private messaging table to production
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sssc-production-database-migration
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    if: inputs.confirm_production == 'APPLY'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: python -m pip install -r requirements.txt
+
+      - name: Apply pending migration
+        working-directory: backend
+        env:
+          APP_ENV: production
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          SECRET_KEY: ${{ secrets.SECRET_KEY }}
+          JWT_SECRET_KEY: ${{ secrets.JWT_SECRET_KEY }}
+          FRONTEND_ORIGINS: ${{ secrets.FRONTEND_ORIGINS }}
+        run: flask --app app db upgrade
+
+      - name: Verify private messaging table and migration revision
+        working-directory: backend
+        env:
+          APP_ENV: production
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          SECRET_KEY: ${{ secrets.SECRET_KEY }}
+          JWT_SECRET_KEY: ${{ secrets.JWT_SECRET_KEY }}
+          FRONTEND_ORIGINS: ${{ secrets.FRONTEND_ORIGINS }}
+        run: |
+          flask --app app db current
+          python - <<'PY'
+          from sqlalchemy import inspect, text
+          from app import app
+          from extensions import db
+          with app.app_context():
+              inspector = inspect(db.engine)
+              tables = set(inspector.get_table_names(schema="public"))
+              if "direct_message" not in tables:
+                  raise SystemExit("Migration verification failed: direct_message table is missing.")
+              columns = {c["name"] for c in inspector.get_columns("direct_message", schema="public")}
+              required = {"id", "sender_id", "recipient_id", "body", "is_read", "created_at", "read_at"}
+              if not required.issubset(columns):
+                  raise SystemExit("Migration verification failed: direct_message columns are incomplete.")
+              revision = db.session.execute(text("SELECT version_num FROM alembic_version")).scalar_one()
+              if revision != "0003_private_messages":
+                  raise SystemExit("Unexpected migration revision: " + revision)
+              print("SUCCESS: private messaging schema is ready.")
+          PY
