@@ -100,5 +100,6 @@ async function importVerifiedCollection(){
  finally{button.disabled=false;button.textContent=original;}
 }
 $("#importVerifiedCollection")?.addEventListener("click",importVerifiedCollection);
+$("#importVerifiedCollectionOverview")?.addEventListener("click",importVerifiedCollection);
 
 if(token)boot();
