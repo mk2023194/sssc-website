@@ -190,3 +190,5 @@ tbody tr:hover{background:#fcfdfe}
 @media(max-width:1050px){.student-filters{grid-template-columns:1fr 1fr}.student-filters .student-search{grid-column:1/-1}.student-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.student-management-panel{padding:16px}.student-toolbar .panel-heading{gap:8px}.student-filters{grid-template-columns:1fr 1fr;gap:9px}.student-filters .student-search{grid-column:1/-1}.student-filters .secondary{width:100%}.student-results-line{padding-top:14px}.student-pagination .secondary{padding:9px 10px}.student-detail-card{padding:24px 18px}.student-profile-grid{grid-template-columns:1fr}}
 @media(max-width:390px){.student-summary-grid{gap:8px}.student-stat{padding:13px}.student-stat strong{font-size:22px}.student-filters{grid-template-columns:1fr}.student-filters .student-search{grid-column:auto}.student-toolbar .panel-heading{flex-direction:column}}
+
+.forgot-link{margin:0;text-align:right;font-size:12px}.forgot-link a,.admin-forgot-link a{color:#98720f;font-weight:750;text-decoration:none}.admin-forgot-link{margin:-7px 0 0!important;text-align:right}.admin-forgot-link a{font-size:11px}
