@@ -85,5 +85,8 @@ jobs:
               missing = sorted(required - tables)
               if missing:
                   raise SystemExit("Migration verification failed; missing: " + ", ".join(missing))
-              from sqlalchemy import inspect\n              columns = {column["name"] for column in inspect(db.engine).get_columns("user", schema="public")}\n              if not {"profile_picture_url", "profile_picture_public_id"}.issubset(columns):\n                  raise SystemExit("Profile picture columns are missing from user table.")\n              print("SUCCESS: student tables and profile picture columns are present.")
+              columns = {column["name"] for column in inspect(db.engine).get_columns("user", schema="public")}
+              if not {"profile_picture_url", "profile_picture_public_id"}.issubset(columns):
+                  raise SystemExit("Profile picture columns are missing from user table.")
+              print("SUCCESS: student tables and profile picture columns are present.")
           PY
