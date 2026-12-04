@@ -31,9 +31,24 @@
 <section id="dashboardContent" hidden>
 <div id="notice" class="notice" role="status"></div>
 <div id="overviewView" class="view">
+<section class="welcome-banner">
+  <div class="welcome-copy"><span class="eyebrow">ADMINISTRATION CENTER</span><h2>Welcome back, Administrator</h2><p>Here is what's happening across South Sudan Students Connect.</p></div>
+  <div class="welcome-meta"><span class="live-dot"></span><span>System overview</span><strong id="overviewDate">Today</strong></div>
+</section>
+<div class="section-intro"><div><span class="eyebrow">AT A GLANCE</span><h2>Platform overview</h2><p>Key totals from your SSSC platform.</p></div><button class="secondary" id="overviewRefresh">↻ Refresh data</button></div>
 <div class="stats-grid" id="statsGrid"></div>
-<div class="panel"><div class="panel-heading"><div><div class="eyebrow">QUICK ACCESS</div><h2>Manage your student network</h2></div></div><div class="quick-grid">
-<button data-go="users">Manage student accounts</button><button data-go="listings">Publish a scholarship or opportunity</button><button data-go="events">Create a community event</button><button data-go="messages">Review contact messages</button></div></div>
+<div class="overview-bottom">
+  <section class="panel quick-panel"><div class="panel-heading"><div><span class="eyebrow">WORKSPACE</span><h2>Quick actions</h2><p>Jump directly to common administration tasks.</p></div></div>
+    <div class="quick-grid">
+      <button class="quick-action" data-go="users"><span class="quick-icon">♙</span><span><strong>Manage students</strong><small>Review accounts and roles</small></span><b>→</b></button>
+      <button class="quick-action" data-go="listings"><span class="quick-icon">◇</span><span><strong>Publish opportunities</strong><small>Add scholarships and opportunities</small></span><b>→</b></button>
+      <button class="quick-action" data-go="events"><span class="quick-icon">▣</span><span><strong>Manage events</strong><small>Create and update events</small></span><b>→</b></button>
+      <button class="quick-action" data-go="messages"><span class="quick-icon">✉</span><span><strong>Contact inbox</strong><small>Read messages from visitors</small></span><b>→</b></button>
+      <button class="quick-action" data-go="posts"><span class="quick-icon">☷</span><span><strong>Moderate community</strong><small>Review student posts</small></span><b>→</b></button>
+    </div>
+  </section>
+  <aside class="panel admin-note"><span class="eyebrow">ADMIN TIP</span><div class="note-icon">✦</div><h3>Keep opportunities up to date</h3><p>Publish accurate scholarship and career information, including application deadlines and official links, so students can act with confidence.</p><button class="text-action" data-go="listings">Go to listings <span>→</span></button></aside>
+</div>
 </div>
 <div id="usersView" class="view" hidden><div class="panel"><div class="panel-heading"><h2>Student accounts</h2><button class="secondary" data-refresh="users">Refresh</button></div><div class="table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Country</th><th>University</th><th>Role</th><th>Joined</th></tr></thead><tbody id="usersTable"></tbody></table></div></div></div>
 <div id="listingsView" class="view" hidden><div class="panel"><div class="panel-heading"><h2>Publish a listing</h2></div><form id="listingForm" class="form-grid">
