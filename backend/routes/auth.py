@@ -1,5 +1,9 @@
 import re
 import os
+import smtplib
+from email.message import EmailMessage
+from urllib.parse import quote
+from itsdangerous import URLSafeTimedSerializer, BadSignature, SignatureExpired
 from io import BytesIO
 from PIL import Image, UnidentifiedImageError
 import cloudinary
@@ -165,3 +169,90 @@ def delete_profile_picture():
         except Exception:
             current_app.logger.warning("Could not remove deleted profile photo %s", old_public_id)
     return jsonify(message="Profile picture removed.", user=user.public_dict())
+
+
+def _password_reset_serializer():
+    return URLSafeTimedSerializer(current_app.config["SECRET_KEY"], salt="sssc-password-reset-v1")
+
+
+def _send_password_reset_email(user, reset_url):
+    host = os.getenv("SMTP_HOST", "smtp.gmail.com")
+    port = int(os.getenv("SMTP_PORT", "587"))
+    username = os.getenv("SMTP_USERNAME", "")
+    password = os.getenv("SMTP_PASSWORD", "")
+    sender = os.getenv("MAIL_FROM", username)
+    if not username or not password or not sender:
+        raise RuntimeError("SMTP_USERNAME, SMTP_PASSWORD and MAIL_FROM must be configured.")
+
+    message = EmailMessage()
+    message["Subject"] = "Reset your South Sudan Students Connect password"
+    message["From"] = sender
+    message["To"] = user.email
+    message.set_content(
+        f"Hello {user.full_name},\n\n"
+        "We received a request to reset your SSSC account password. "
+        "Use the secure link below within 30 minutes to choose a new password:\n\n"
+        f"{reset_url}\n\n"
+        "If you did not request this change, you can ignore this email. "
+        "Your current password will remain unchanged.\n\n"
+        "South Sudan Students Connect (SSSC)"
+    )
+    with smtplib.SMTP(host, port, timeout=20) as server:
+        server.ehlo()
+        server.starttls()
+        server.ehlo()
+        server.login(username, password)
+        server.send_message(message)
+
+
+@auth_bp.post("/forgot-password")
+def forgot_password():
+    data = request.get_json(silent=True) or {}
+    email = (data.get("email") or "").strip().lower()
+    # Always return the same response so account existence cannot be discovered.
+    generic = {"message": "If an account exists for that email, password-reset instructions have been sent."}
+    if not valid_email(email):
+        return jsonify(generic), 200
+
+    user = User.query.filter(func.lower(User.email) == email).first()
+    if user:
+        try:
+            token = _password_reset_serializer().dumps({
+                "user_id": user.id,
+                "password_hash": user.password_hash,
+            })
+            base_url = os.getenv(
+                "FRONTEND_BASE_URL",
+                "https://mk2023194.github.io/sssc-website"
+            ).rstrip("/")
+            reset_url = f"{base_url}/reset-password.html?token={quote(token)}"
+            _send_password_reset_email(user, reset_url)
+        except Exception:
+            current_app.logger.exception("Unable to send SSSC password reset email")
+    return jsonify(generic), 200
+
+
+@auth_bp.post("/reset-password")
+def reset_password():
+    data = request.get_json(silent=True) or {}
+    token = (data.get("token") or "").strip()
+    new_password = data.get("new_password") or ""
+    if not token:
+        return jsonify(error="This password-reset link is invalid or has expired. Request a new one."), 400
+    if len(new_password) < 10:
+        return jsonify(error="Your new password must contain at least 10 characters."), 400
+
+    try:
+        payload = _password_reset_serializer().loads(token, max_age=1800)
+    except SignatureExpired:
+        return jsonify(error="This password-reset link has expired. Request a new one."), 400
+    except BadSignature:
+        return jsonify(error="This password-reset link is invalid. Request a new one."), 400
+
+    user = db.session.get(User, payload.get("user_id"))
+    if not user or user.password_hash != payload.get("password_hash"):
+        return jsonify(error="This password-reset link is invalid or has already been used. Request a new one."), 400
+
+    user.set_password(new_password)
+    db.session.commit()
+    return jsonify(message="Your password has been reset successfully. You can now sign in.")
