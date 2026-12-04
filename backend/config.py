@@ -21,4 +21,4 @@ class Config:
     JWT_ACCESS_TOKEN_EXPIRES = timedelta(hours=8)
     JWT_TOKEN_LOCATION = ["headers"]
     JSON_SORT_KEYS = False
-    MAX_CONTENT_LENGTH = 2 * 1024 * 1024
+    MAX_CONTENT_LENGTH = 6 * 1024 * 1024
