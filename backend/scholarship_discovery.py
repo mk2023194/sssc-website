@@ -33,7 +33,7 @@ MAX_ITEMS = int(os.getenv("SCHOLARSHIP_DISCOVERY_MAX_ITEMS", "40"))
 def clean_text(value):
     value = html.unescape(value or "")
     value = re.sub(r"<[^>]*>", " ", value)
-    return re.sub(r"\\s+", " ", value).strip()[:2500]
+    return re.sub(r"\s+", " ", value).strip()[:2500]
 
 
 def source_name(url):
@@ -71,7 +71,7 @@ def discover():
                     if not any(word in combined for word in KEYWORDS):
                         continue
 
-                    normalized = re.sub(r"\\W+", "", title.casefold())
+                    normalized = re.sub(r"\W+", "", title.casefold())
                     if normalized in seen_this_run:
                         continue
                     seen_this_run.add(normalized)
