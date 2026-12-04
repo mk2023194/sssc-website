@@ -50,7 +50,24 @@
   <aside class="panel admin-note"><span class="eyebrow">ADMIN TIP</span><div class="note-icon">✦</div><h3>Keep opportunities up to date</h3><p>Publish accurate scholarship and career information, including application deadlines and official links, so students can act with confidence.</p><button class="text-action" data-go="listings">Go to listings <span>→</span></button></aside>
 </div>
 </div>
-<div id="usersView" class="view" hidden><div class="panel"><div class="panel-heading"><h2>Student accounts</h2><button class="secondary" data-refresh="users">Refresh</button></div><div class="table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Country</th><th>University</th><th>Role</th><th>Joined</th></tr></thead><tbody id="usersTable"></tbody></table></div></div></div>
+<div id="usersView" class="view" hidden>
+<div class="student-summary-grid" id="studentSummary"></div>
+<div class="panel student-management-panel">
+ <div class="student-toolbar">
+  <div class="panel-heading"><div><span class="eyebrow">MEMBER DIRECTORY</span><h2>Student accounts</h2><p>Search, review student profiles and manage account roles.</p></div><button class="secondary" data-refresh="users">↻ Refresh</button></div>
+  <div class="student-filters">
+   <label class="student-search"><span>Search students</span><input id="studentSearch" type="search" placeholder="Search name, email, university or course…"></label>
+   <label><span>Role</span><select id="studentRoleFilter"><option value="">All roles</option><option value="student">Student</option><option value="moderator">Moderator</option><option value="admin">Admin</option></select></label>
+   <label><span>Country</span><select id="studentCountryFilter"><option value="">All countries</option></select></label>
+   <button class="secondary" id="clearStudentFilters" type="button">Clear filters</button>
+  </div>
+ </div>
+ <div class="student-results-line"><span id="studentResultCount">Loading accounts…</span><span id="studentPageInfo"></span></div>
+ <div class="table-wrap student-table-wrap"><table class="student-table"><thead><tr><th>Student</th><th>Country / University</th><th>Course</th><th>Role</th><th>Joined</th><th>Actions</th></tr></thead><tbody id="usersTable"></tbody></table></div>
+ <div class="student-pagination"><button class="secondary" id="studentPrev" type="button" disabled>← Previous</button><span id="studentPageLabel">Page 1</span><button class="secondary" id="studentNext" type="button" disabled>Next →</button></div>
+</div>
+<div class="student-detail-backdrop" id="studentDetailBackdrop" hidden><section class="student-detail-card" role="dialog" aria-modal="true" aria-labelledby="studentDetailTitle"><button class="student-detail-close" id="studentDetailClose" aria-label="Close profile">×</button><span class="eyebrow">STUDENT PROFILE</span><h2 id="studentDetailTitle">Student details</h2><div id="studentDetailBody"></div></section></div>
+</div>
 <div id="listingsView" class="view" hidden><div class="panel"><div class="panel-heading"><h2>Publish a listing</h2></div><form id="listingForm" class="form-grid">
 <label>Type<select name="kind" required><option value="scholarship">Scholarship</option><option value="opportunity">Opportunity</option></select></label>
 <label>Title<input name="title" required maxlength="200"></label><label>Organization<input name="organization"></label><label>Country<input name="country"></label>

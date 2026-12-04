@@ -27,7 +27,46 @@ def dashboard():
 @admin_bp.get("/users")
 @admin_required
 def users():
-    return jsonify(users=[u.public_dict() for u in User.query.order_by(User.created_at.desc()).limit(250).all()])
+    """Searchable, paginated directory of student and administrator accounts."""
+    from sqlalchemy import or_, func
+
+    query = User.query
+    search = (request.args.get("q") or "").strip()
+    role = (request.args.get("role") or "").strip().lower()
+    country = (request.args.get("country") or "").strip()
+
+    if search:
+        pattern = "%%%s%%" % search
+        query = query.filter(or_(
+            User.full_name.ilike(pattern),
+            User.email.ilike(pattern),
+            User.country.ilike(pattern),
+            User.university.ilike(pattern),
+            User.course.ilike(pattern),
+        ))
+    if role in ("student", "moderator", "admin"):
+        query = query.filter(User.role == role)
+    if country:
+        query = query.filter(User.country == country)
+
+    total = query.count()
+    page = max(request.args.get("page", 1, type=int), 1)
+    per_page = min(max(request.args.get("per_page", 25, type=int), 1), 100)
+    pages = max((total + per_page - 1) // per_page, 1)
+    page = min(page, pages)
+    users_page = query.order_by(User.created_at.desc(), User.id.desc()).offset((page - 1) * per_page).limit(per_page).all()
+    countries = [row[0] for row in db.session.query(User.country).filter(
+        User.country.isnot(None), User.country != ""
+    ).distinct().order_by(User.country.asc()).all()]
+
+    role_counts = dict(db.session.query(User.role, func.count(User.id)).group_by(User.role).all())
+    return jsonify(
+        users=[u.public_dict() for u in users_page],
+        pagination={"page": page, "per_page": per_page, "total": total, "pages": pages},
+        countries=countries,
+        counts={"all": sum(role_counts.values()), "students": role_counts.get("student", 0),
+                "moderators": role_counts.get("moderator", 0), "admins": role_counts.get("admin", 0)}
+    )
 
 @admin_bp.patch("/users/<int:user_id>/role")
 @admin_required
