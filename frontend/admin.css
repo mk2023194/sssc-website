@@ -192,3 +192,20 @@ tbody tr:hover{background:#fcfdfe}
 @media(max-width:390px){.student-summary-grid{gap:8px}.student-stat{padding:13px}.student-stat strong{font-size:22px}.student-filters{grid-template-columns:1fr}.student-filters .student-search{grid-column:auto}.student-toolbar .panel-heading{flex-direction:column}}
 
 .forgot-link{margin:0;text-align:right;font-size:12px}.forgot-link a,.admin-forgot-link a{color:#98720f;font-weight:750;text-decoration:none}.admin-forgot-link{margin:-7px 0 0!important;text-align:right}.admin-forgot-link a{font-size:11px}
+
+/* Scholarship verification workflow */
+.scholarship-record{display:grid;gap:13px}
+.verification-panel{border:1px solid #eadfbf;background:#fffdf7;border-radius:9px;padding:12px 14px;min-width:min(100%,560px)}
+.verification-panel summary{cursor:pointer;color:#80600e;font-size:11px;font-weight:750;padding:3px 0}
+.verification-form{display:grid;gap:10px;margin-top:13px}
+.verification-form label{display:grid;gap:6px;color:#4b5c70;font-size:10px;font-weight:650}
+.verification-form input,.verification-form select,.verification-form textarea{width:100%;min-width:0;border:1px solid #dfe5ec;border-radius:7px;padding:9px 10px;background:#fff;color:#263d55;font:inherit;font-weight:450}
+.verification-form textarea{resize:vertical;line-height:1.5}
+.verify-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.verify-checklist{display:grid;gap:8px;padding:12px;border:1px solid #e8edf2;border-radius:8px;background:#fff}
+.verify-checklist>strong{font-size:10px;color:#273f58;margin-bottom:2px}
+.verification-form .verify-check{display:flex;grid-template-columns:auto 1fr;align-items:flex-start;gap:8px;font-weight:500;line-height:1.5}
+.verification-form .verify-check input{width:14px;height:14px;flex:0 0 14px;margin:1px 0 0;accent-color:#b48a1d}
+.scholarship-record .record-actions{display:grid;gap:8px;justify-items:start}
+.scholarship-record .record-actions .danger{width:max-content}
+@media(max-width:620px){.verify-two{grid-template-columns:1fr}.verification-panel{min-width:0}.scholarship-record .record-actions{width:100%}}
