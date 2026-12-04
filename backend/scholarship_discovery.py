@@ -12,7 +12,7 @@ from urllib.parse import urlparse
 import feedparser
 from sqlalchemy import func
 
-from app import create_app
+from app import app
 from extensions import db
 from models import Listing
 
@@ -49,7 +49,6 @@ def configured_feeds():
 
 
 def discover():
-    app = create_app()
     added = 0
     seen_this_run = set()
 
