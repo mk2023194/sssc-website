@@ -223,7 +223,7 @@ def forgot_password():
             })
             base_url = os.getenv(
                 "FRONTEND_BASE_URL",
-                "https://mk2023194.github.io/sssc-website"
+                "https://sssc-frontend.onrender.com"
             ).rstrip("/")
             reset_url = f"{base_url}/reset-password.html?token={quote(token)}"
             _send_password_reset_email(user, reset_url)
