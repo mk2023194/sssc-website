@@ -18,4 +18,16 @@ services:
       - key: DATABASE_URL
         sync: false
       - key: FRONTEND_ORIGINS
-        value: https://mk2023194.github.io
+        value: https://sssc-frontend.onrender.com,https://mk2023194.github.io
+      - key: FRONTEND_BASE_URL
+        value: https://sssc-frontend.onrender.com
+      - key: SMTP_HOST
+        value: smtp.gmail.com
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USERNAME
+        value: southsudanesestudentsconnect@gmail.com
+      - key: MAIL_FROM
+        value: southsudanesestudentsconnect@gmail.com
+      - key: SMTP_PASSWORD
+        sync: false
